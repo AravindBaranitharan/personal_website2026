@@ -14,7 +14,7 @@ export type Block =
   /** A numbered walkthrough, one item per box in the diagram. */
   | { type: "steps"; items: { num: string; title: string; text: string }[] }
   /** A drawn figure; `figure` picks which one (see components/blog/PostBody.tsx). */
-  | { type: "diagram"; figure: "long-horizon" | "rl-loop" | "agent-memory"; caption: string };
+  | { type: "diagram"; figure: "long-horizon" | "rl-loop" | "agent-memory" | "eval-loop" | "context-pipeline" | "tool-call"; caption: string };
 
 export type Post = {
   slug: string;
@@ -634,6 +634,491 @@ export const posts: Post[] = [
       {
         type: "p",
         text: "Rate the post, start a thread on any concept below, or share it with someone building an assistant that keeps forgetting. I'll update it as the discussion changes my mind.",
+      },
+    ],
+  },
+  {
+    slug: "evaluating-agents",
+    title: "evaluating agents",
+    dek: "A demo proves an agent can work once. An eval tells you how often it works, what it costs, and whether the change you just made broke it. How I'd build one.",
+    published: "2026-11-12",
+    readingMinutes: 9,
+    tags: ["Evals", "AI agents", "Testing", "Architecture"],
+    blocks: [
+      {
+        type: "lead",
+        text: "Every agent looks good in the demo. The question that matters is different: **how often does it succeed, at what cost, and did the prompt change I made this morning quietly break something?** Without evals you're answering that with vibes, and vibes don't catch regressions.",
+      },
+      {
+        type: "p",
+        text: "Evaluating a chatbot is hard enough. Agents are harder: they take many steps, call real tools, change state, and can reach the right answer by a wrong path or the wrong answer by a reasonable one. These are my notes on how to measure them honestly. Every section is open for feedback at the bottom.",
+      },
+
+      { type: "h2", id: "why-agents-are-hard", text: "Why agents are harder to evaluate", concept: true },
+      {
+        type: "list",
+        items: [
+          "**Many valid paths.** Two runs can use different tools in a different order and both be right. Comparing against one reference transcript punishes good work.",
+          "**Side effects.** The answer isn't the text the agent prints, it's the state it leaves behind: the file changed, the ticket closed, the refund issued.",
+          "**Non-determinism.** Run the same task five times and you get five trajectories. One run tells you almost nothing.",
+          "**Cost and time are part of quality.** An agent that succeeds in 80 steps and costs ten times as much isn't equal to one that succeeds in 8.",
+        ],
+      },
+
+      { type: "h2", id: "what-to-measure", text: "What to measure", concept: true },
+      {
+        type: "p",
+        text: "I score agents on four layers, from cheapest to check to most expensive:",
+      },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "**Steps.** Was each tool call well-formed? Right tool, valid arguments, no forbidden actions. Cheap, and it catches a surprising share of failures.",
+          "**Trajectory.** Was the path sensible? No loops, no redundant calls, no reading the same file six times, no giving up early.",
+          "**Outcome.** Is the end state correct? This is the score that matters most, and the one to make checkable by code wherever you can.",
+          "**Efficiency and safety.** Steps, tokens, wall-clock time, cost per task, and any policy violation, which should fail the run outright.",
+        ],
+      },
+      {
+        type: "callout",
+        label: "The core idea",
+        text: "Grade the **end state**, not the transcript. If the task was \"cancel order 1042\", the test is whether order 1042 is cancelled in the database, not whether the agent said it was.",
+      },
+
+      { type: "h2", id: "consistency", text: "Success once vs success every time", concept: true },
+      {
+        type: "p",
+        text: "Research benchmarks often report **pass@k**: did any of k attempts succeed? That's the right number when a human picks the best attempt. A deployed agent gets one attempt per customer, so the number you need is the opposite: did **all** k attempts succeed? [τ-bench](https://arxiv.org/abs/2406.12045) calls this **pass^k**, and agents that look strong on single runs drop sharply on it.",
+      },
+      {
+        type: "stats",
+        items: [
+          { value: "90%", label: "success on any single run, in this example" },
+          { value: "59%", label: "chance all 5 runs succeed if each is an independent 90% (0.9⁵)" },
+          { value: "k=5", label: "trials per task I'd start with, before trusting a number" },
+        ],
+      },
+      {
+        type: "p",
+        text: "The arithmetic is the same compounding as in [long-horizon tasks](/blog/long-horizon-tasks): small unreliability, repeated, becomes a big one. Run every task several times and report both the average and the consistency.",
+      },
+
+      { type: "h2", id: "graders", text: "Graders: code first, judges second", concept: true },
+      {
+        type: "list",
+        items: [
+          "**Code checks** are fast, cheap and hard to argue with: tests pass, schema validates, row exists, file compiles, amount matches. Make as much of the eval checkable this way as you can, even if it means designing tasks around a checkable end state.",
+          "**LLM judges** cover what code can't, like tone, completeness or whether a summary is faithful. They have known biases: [MT-Bench](https://arxiv.org/abs/2306.05685) documented position bias, a preference for longer answers, and models favouring their own outputs. Give the judge a written rubric, ask for the reasons before the score, and check it against human labels.",
+          "**Human review** is the ground truth and the most expensive. Use it on a sample, to calibrate the judge, and on anything the other graders disagree about.",
+        ],
+      },
+      {
+        type: "p",
+        text: "In my [RAG test-case generator](/work/rag-test-case-generator), Ragas monitored retrieval and answer quality continuously. The lesson carries over to agents: the eval has to run all the time, not once before launch.",
+      },
+
+      { type: "h2", id: "architecture", text: "The evaluation loop", concept: true },
+      {
+        type: "p",
+        text: "An eval isn't a spreadsheet you fill in once. It's a loop that runs on every change and grows every time production finds a new failure.",
+      },
+      {
+        type: "diagram",
+        figure: "eval-loop",
+        caption: "Agent evaluation loop: a versioned task set feeds a harness that runs each task k times in a fresh sandbox and records traces; graders score them with code checks first, then an LLM judge, then sampled human review; a scorecard reports success, consistency, efficiency and safety; a release gate blocks regressions; production traces and failures become new tasks.",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            num: "01",
+            title: "Task set",
+            text: "Real tasks pulled from logs and traces, plus edge cases and every bug you've fixed. Each task has a **checkable end state**. Version it and freeze it, so scores compare across weeks.",
+          },
+          {
+            num: "02",
+            title: "Harness",
+            text: "Runs each task k times in a fresh sandbox with pinned model, prompts and tool versions, and records the full trace. If two runs can see each other's leftovers, the eval is lying.",
+          },
+          {
+            num: "03",
+            title: "Graders",
+            text: "Code checks first, an LLM judge with a rubric for what code can't check, and human review on a sample. Store every grade with its reason.",
+          },
+          {
+            num: "04",
+            title: "Scorecard",
+            text: "Success rate, pass^k, steps, cost, time and safety violations, broken down by task type. One average hides the category that got worse.",
+          },
+          {
+            num: "05",
+            title: "Release gate",
+            text: "Runs in CI on every prompt, tool or model change. A regression on the frozen set blocks the merge, the same way a failing unit test would.",
+          },
+          {
+            num: "06",
+            title: "Production",
+            text: "Trace every real run, collect user feedback and run cheap online checks. **Every production failure becomes a new task** in the set, so the same bug can't ship twice.",
+          },
+        ],
+      },
+
+      { type: "h2", id: "pitfalls", text: "How evals lie", concept: true },
+      {
+        type: "list",
+        items: [
+          "**Contamination.** Tasks that leaked into training data, or that you tuned the prompt against until it passed. Keep a held-out set you never look at while iterating.",
+          "**Too easy.** A set where everything scores 95% can't show you an improvement. Add tasks until the current agent fails a meaningful share of them.",
+          "**Grading the claim.** If the grader reads the agent's own summary, the agent gets credit for saying it succeeded. Check the world, not the report.",
+          "**Leaky sandboxes.** State left over from a previous run makes the next one pass for free.",
+          "**One number.** An average across task types hides the type that regressed. Always look at the breakdown, and read some actual traces.",
+        ],
+      },
+
+      { type: "h2", id: "build-first", text: "What I'd build first", concept: true },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "**Twenty real tasks with checkable end states.** Twenty good tasks beat a thousand synthetic ones.",
+          "**A harness that resets state and runs each task five times**, recording full traces.",
+          "**Code graders and a scorecard** with success, pass^k, cost and steps.",
+          "**A CI gate**, so a prompt change can't merge if it regresses the set.",
+          "**An LLM judge**, calibrated against your own labels, only for what code can't check.",
+        ],
+      },
+      {
+        type: "p",
+        text: "The same task set and graders are what [RL for agents](/blog/rl-for-agents) needs as an environment and reward. Good evals are the asset that compounds.",
+      },
+
+      { type: "h2", id: "open-questions", text: "Open questions", concept: true },
+      {
+        type: "list",
+        items: [
+          "**How do you eval tasks that take days**, where the end state only exists at the end?",
+          "**How much should trajectory quality count** if the outcome is right?",
+          "**Can an LLM judge ever be trusted** without a human-labelled check set behind it?",
+          "**How do you keep an eval set honest** as the agent, and the team, learn its contents?",
+        ],
+      },
+      {
+        type: "p",
+        text: "Rate the post, start a thread on any concept below, or share it with someone shipping an agent on vibes. I'll update it as the discussion changes my mind.",
+      },
+    ],
+  },
+  {
+    slug: "context-engineering",
+    title: "context engineering",
+    dek: "Prompt engineering is choosing the words. Context engineering is choosing everything the model sees on every turn: instructions, tools, memory, documents and history, inside a fixed budget.",
+    published: "2026-11-12",
+    readingMinutes: 9,
+    tags: ["Context engineering", "AI agents", "Retrieval", "Architecture"],
+    blocks: [
+      {
+        type: "lead",
+        text: "A model knows nothing about your task except what's in its context window on this turn. Not your codebase, not yesterday's decision, not the tool result from twenty steps ago, unless something put it there. **Context engineering** is deciding what that something is, every turn, under a fixed budget.",
+      },
+      {
+        type: "p",
+        text: "Prompt engineering asks \"what words should I write?\" Context engineering asks \"of everything this agent could see, what should it see right now, in what form and in what order?\" For agents that run many steps, that second question decides most of the quality. These are my notes on how to answer it. Every section is open for feedback at the bottom.",
+      },
+
+      { type: "h2", id: "budget", text: "The context window is a budget", concept: true },
+      {
+        type: "p",
+        text: "Big windows make it tempting to include everything. Three things push back:",
+      },
+      {
+        type: "list",
+        items: [
+          "**Attention isn't even.** [Lost in the Middle](https://arxiv.org/abs/2307.03172) showed models use information at the start and end of a long context better than what's in the middle. Quality also tends to fall as inputs grow, even on easy tasks.",
+          "**Distraction.** Irrelevant but plausible text pulls the model off course. A wrong document is worse than no document.",
+          "**Cost and latency.** Every token is paid for on every call, and an agent makes a lot of calls.",
+        ],
+      },
+      {
+        type: "callout",
+        label: "The core idea",
+        text: "Find the **smallest set of high-signal tokens** that gets this step done. Everything else is noise you're paying for.",
+      },
+
+      { type: "h2", id: "what-goes-in", text: "What competes for the window", concept: true },
+      {
+        type: "list",
+        items: [
+          "**Instructions:** the system prompt, rules and examples. Stable across turns.",
+          "**Tool definitions:** every tool's name, description and schema costs tokens on every call, used or not.",
+          "**Memory:** facts and lessons from earlier sessions. See [agentic memory](/blog/agentic-memory).",
+          "**Retrieved documents:** whatever search found for this step.",
+          "**History:** the conversation and the agent's own earlier steps.",
+          "**Tool results:** often the biggest and least curated item. One careless API response can fill half the window.",
+        ],
+      },
+
+      { type: "h2", id: "four-moves", text: "Four moves: select, compress, order, isolate", concept: true },
+      {
+        type: "list",
+        items: [
+          "**Select.** Include only what this step needs. Load tools for the current phase, not all forty. Retrieve for the sub-task, not the whole goal.",
+          "**Compress.** Summaries instead of transcripts, IDs instead of full records, diffs instead of whole files, structured fields instead of raw HTML.",
+          "**Order.** Stable content first (instructions, tools), the task and fresh results last, where the model reads them best. A stable prefix also lets prompt caching cut cost and latency.",
+          "**Isolate.** Give a sub-agent a clean window for a messy sub-task, and have it return a short note instead of its whole working history.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Compression is where I've seen the biggest wins. In the [Figma-to-code agent](/work/figma-to-code-agent), a custom parser translates Figma layouts into compact, LLM-ready structure so large designs stay inside the context window. Raw design files are huge; the model only needs the structure that matters for code.",
+      },
+
+      { type: "h2", id: "architecture", text: "A context pipeline", concept: true },
+      {
+        type: "p",
+        text: "In practice context engineering is a small pipeline that runs before every model call: gather candidates, apply the four moves, assemble the window.",
+      },
+      {
+        type: "diagram",
+        figure: "context-pipeline",
+        caption: "Context engineering pipeline: six sources (instructions, tool definitions, memory, retrieved documents, history and tool results) pass through four operations (select, compress, order and isolate) to build a budgeted context window with a stable cached prefix at the top, the task and fresh material at the bottom, and headroom left for the answer.",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            num: "01",
+            title: "Sources",
+            text: "Everything the agent could see. Each source gets its own rule: instructions are cached, tools are filtered by phase, memory and documents are ranked, history is summarised, tool results are trimmed before they arrive.",
+          },
+          {
+            num: "02",
+            title: "Engineer",
+            text: "Select, compress, order, isolate. Make this an explicit function in your code, not something that happens by accident as messages pile up. Then you can log it, test it and change it.",
+          },
+          {
+            num: "03",
+            title: "Context window",
+            text: "A stable prefix of rules and tools, then the task and plan, then retrieved material and recent turns, then the latest result, with **headroom** left for the model to think and answer. Give each section a token budget.",
+          },
+        ],
+      },
+
+      { type: "h2", id: "long-runs", text: "Keeping long runs clean", concept: true },
+      {
+        type: "list",
+        items: [
+          "**Compact before you hit the limit.** When history grows, replace old turns with a summary of decisions, open threads and facts learned. Keep the last few turns verbatim.",
+          "**Write state outside the window.** A task ledger or notes file the agent reads and updates beats hoping the history still contains the plan. This is the [long-horizon](/blog/long-horizon-tasks) checkpoint idea applied to context.",
+          "**Clear stale tool results.** Once the agent has acted on a 5,000-token search result, the raw result usually isn't needed again. Keep a one-line note of what it showed.",
+          "**Watch for poisoning.** A hallucination or wrong fact that lands in context gets repeated and built on. Verify before you summarise it into something permanent.",
+        ],
+      },
+
+      { type: "h2", id: "failure-modes", text: "How context goes wrong", concept: true },
+      {
+        type: "list",
+        items: [
+          "**Overflow:** the window fills, the provider truncates, and the instructions at the top quietly disappear.",
+          "**Distraction:** loosely related documents pull the model toward the wrong file, customer or question.",
+          "**Confusion:** forty similar tools, and the model picks the wrong one or invents arguments.",
+          "**Clash:** two sources disagree (an old memory and a fresh result) and nothing tells the model which wins. Put dates on things and state the rule.",
+          "**Invisibility:** nobody can see what the model actually saw. **Log the assembled context** for every call; you can't debug what you can't see.",
+        ],
+      },
+
+      { type: "h2", id: "build-first", text: "What I'd build first", concept: true },
+      {
+        type: "list",
+        ordered: true,
+        items: [
+          "**Log the full context of every call** and look at a few by hand. Most people are surprised by what's in there.",
+          "**Token budgets per section**, with a warning when one overflows.",
+          "**Trim tool results at the source:** pagination, field selection and sensible defaults.",
+          "**History compaction** with a summary that keeps decisions and open questions.",
+          "**Phase-based tool loading and sub-agents**, once the basics are measured. Check every change against your [evals](/blog/evaluating-agents).",
+        ],
+      },
+
+      { type: "h2", id: "open-questions", text: "Open questions", concept: true },
+      {
+        type: "list",
+        items: [
+          "**Should the model manage its own context**, deciding what to keep and drop, or should code do it?",
+          "**How do you test a summariser** so compaction doesn't lose the one detail that matters later?",
+          "**When do sub-agents help**, and when does the hand-off lose more than the clean window gains?",
+          "**As windows keep growing, which of these techniques still matter?** My bet is all of them, for cost and focus if nothing else.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Rate the post, start a thread on any concept below, or share it with someone whose agent gets worse the longer it runs. I'll update it as the discussion changes my mind.",
+      },
+    ],
+  },
+  {
+    slug: "tools-for-agents",
+    title: "tools for agents",
+    dek: "An agent is only as good as the tools it can call. How to design tools a model can actually use: names, descriptions, inputs, outputs, errors, permissions and MCP.",
+    published: "2026-11-12",
+    readingMinutes: 9,
+    tags: ["AI agents", "Tool design", "MCP", "Architecture"],
+    blocks: [
+      {
+        type: "lead",
+        text: "Most agent failures I see aren't the model being dumb. They're the model being handed a tool it can't use well: a vague description, an input it has to guess, a 40,000-token response, or an error that says `500` and nothing else. **Tools are a user interface, and the user is a model.**",
+      },
+      {
+        type: "p",
+        text: "We've spent decades learning to design APIs for developers who read docs, keep state in their heads and retry thoughtfully. A model reads only what's in its context, sees each tool through a name, a paragraph and a schema, and will try whatever you allow. These are my notes on designing for that user. Every section is open for feedback at the bottom.",
+      },
+
+      { type: "h2", id: "tools-are-ui", text: "A tool is a contract the model reads", concept: true },
+      {
+        type: "p",
+        text: "Everything the model knows about a tool comes from four things: its **name**, its **description**, its **input schema**, and the **results and errors** it has seen so far. There's no hover text, no Stack Overflow, no colleague to ask. If it isn't in the contract, it doesn't exist.",
+      },
+      {
+        type: "callout",
+        label: "The core idea",
+        text: "Write every tool description as if for a **smart new teammate on their first day**: what it does, when to use it, when not to, and what comes back.",
+      },
+
+      { type: "h2", id: "fewer-better", text: "Fewer, task-shaped tools", concept: true },
+      {
+        type: "p",
+        text: "The instinct is to wrap every API endpoint as a tool. That makes the model do the orchestration: list users, then get each user, then list their orders, then filter. Each step costs a call, tokens and a chance to go wrong.",
+      },
+      {
+        type: "list",
+        items: [
+          "**Shape tools around tasks, not endpoints.** `find_customer_orders(email)` beats `list_customers` plus `get_customer` plus `list_orders`.",
+          "**Fewer tools, less confusion.** Every tool definition costs tokens on every call, and similar tools get mixed up. If two tools overlap, merge them or make the difference obvious in the names.",
+          "**Namespace by service.** `github_create_issue` and `jira_create_issue` are unambiguous; two tools called `create_issue` are not.",
+          "**Load tools by phase.** A planning step doesn't need the deploy tools. See [context engineering](/blog/context-engineering).",
+        ],
+      },
+
+      { type: "h2", id: "inputs-outputs", text: "Inputs and outputs", concept: true },
+      {
+        type: "list",
+        items: [
+          "**Make inputs hard to get wrong.** Enums instead of free strings, clear names (`user_email`, not `user`), sensible defaults, and validation that explains what was wrong.",
+          "**Return what the next step needs, not everything you have.** Human-readable fields first, IDs the model will need for follow-up calls, and nothing else by default.",
+          "**Paginate and cap.** A list tool returns at most N items with a cursor. Never let one result flood the window.",
+          "**Offer a detail level.** A `concise` default and a `detailed` option lets the model ask for more only when it needs it.",
+          "**Prefer meaning over identifiers.** A name and status the model can reason about beat an opaque UUID it can only copy.",
+        ],
+      },
+
+      { type: "h2", id: "errors", text: "Errors that teach", concept: true },
+      {
+        type: "p",
+        text: "An error message is the model's only chance to recover, so treat it as instructions. Compare:",
+      },
+      {
+        type: "list",
+        items: [
+          "`Error 400` tells the model nothing. It will retry the same call, or guess.",
+          "`No customer found with email \"jo@acme.io\". Try search_customers with a partial name, or ask the user to confirm the email.` tells it exactly what to do next.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Good errors say **what went wrong, why, and what to try instead**. They turn a dead end into a next step, and they're one of the cheapest reliability wins in agent work.",
+      },
+
+      { type: "h2", id: "safety", text: "Permissions and side effects", concept: true },
+      {
+        type: "list",
+        items: [
+          "**Classify every tool.** Read-only, reversible write, or destructive. MCP lets a server mark tools with hints like read-only or destructive, so clients can decide what needs confirmation.",
+          "**Gate the dangerous ones.** Deleting data, sending external messages, spending money and merging code should pause for a human, as in the governor from [long-horizon tasks](/blog/long-horizon-tasks).",
+          "**Make writes idempotent.** Agents retry. An idempotency key means a retried `create_refund` doesn't refund twice.",
+          "**Least privilege.** Scope credentials to what the agent needs, per user and per task.",
+          "**Tool results are untrusted input.** A web page, email or ticket can contain text that looks like instructions. Simon Willison calls the dangerous combination the *lethal trifecta*: access to private data, exposure to untrusted content, and a way to send data out. Don't give one agent all three without a human in the loop.",
+        ],
+      },
+
+      { type: "h2", id: "architecture", text: "Anatomy of a tool call", concept: true },
+      {
+        type: "p",
+        text: "Here is what happens between the model deciding to call a tool and the result landing back in its context, and where each design decision lives.",
+      },
+      {
+        type: "diagram",
+        figure: "tool-call",
+        caption: "Anatomy of a tool call: the model reads a tool's contract (name, description, inputs, outputs, errors and hints), served to any client through an MCP server; each call is validated, passed through a permission gate, executed in a sandbox with a timeout and idempotency key, and its result is trimmed and shaped before going back into the model's context as data, never as instructions.",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            num: "01",
+            title: "Model",
+            text: "Sees names, descriptions, schemas and results, and nothing else. Every design choice below is about what lands in front of it.",
+          },
+          {
+            num: "02",
+            title: "The contract",
+            text: "Name, a description that says when to use it and what it returns, typed inputs, a lean output, errors that teach, and hints like read-only or idempotent.",
+          },
+          {
+            num: "03",
+            title: "MCP server",
+            text: "The [Model Context Protocol](https://modelcontextprotocol.io) lets you write tools once and use them from any client. In the [Figma-to-code agent](/work/figma-to-code-agent), a remote MCP server built with FastMCP exposed the generator as tools inside Cursor and GitHub Copilot, so people used it where they already worked.",
+          },
+          {
+            num: "04",
+            title: "Validate",
+            text: "Check the schema, the caller's permissions and rate limits before anything runs. Reject with a helpful error, not a stack trace.",
+          },
+          {
+            num: "05",
+            title: "Gate",
+            text: "Read-only calls run. Destructive ones wait for confirmation, with a clear summary of what will happen.",
+          },
+          {
+            num: "06",
+            title: "Execute",
+            text: "In a sandbox, with a timeout and an idempotency key, and logged with enough detail to replay.",
+          },
+          {
+            num: "07",
+            title: "Shape result",
+            text: "Trim, paginate and format before returning. The result goes back into context, so it is treated as **data, never as instructions**.",
+          },
+        ],
+      },
+
+      { type: "h2", id: "testing-tools", text: "Test tools with the model", concept: true },
+      {
+        type: "p",
+        text: "Unit tests tell you the tool works. They don't tell you the model can use it. For that:",
+      },
+      {
+        type: "list",
+        items: [
+          "**Run real tasks and read the transcripts.** Where does the model hesitate, pick the wrong tool, or pass a bad argument? That's a description or schema problem.",
+          "**Track tool-level metrics:** call errors, retries, wrong-tool rate, and tokens per result.",
+          "**Let a model critique the tools.** Hand it the definitions and failed transcripts and ask what was confusing. It's often right.",
+          "**Re-run your [evals](/blog/evaluating-agents) after every tool change.** A one-word change to a description can move success rates.",
+        ],
+      },
+
+      { type: "h2", id: "open-questions", text: "Open questions", concept: true },
+      {
+        type: "list",
+        items: [
+          "**How many tools is too many** before selection quality drops, and does tool search fix it?",
+          "**Should tools return prose or structure?** Models read prose well; code and other tools prefer structure.",
+          "**Who owns tool descriptions:** the team that owns the API, or the team that owns the agent?",
+          "**How do we make the lethal trifecta safe** without making agents useless?",
+        ],
+      },
+      {
+        type: "p",
+        text: "Rate the post, start a thread on any concept below, or share it with someone wrapping their whole API as tools. I'll update it as the discussion changes my mind.",
       },
     ],
   },

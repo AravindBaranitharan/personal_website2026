@@ -1,10 +1,20 @@
 import type { ReactNode } from "react";
 import type { Block } from "@/content/blog";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
+import { ContextDiagram } from "./ContextDiagram";
+import { EvalLoopDiagram } from "./EvalLoopDiagram";
 import { MemoryDiagram } from "./MemoryDiagram";
 import { RlLoopDiagram } from "./RlLoopDiagram";
+import { ToolCallDiagram } from "./ToolCallDiagram";
 
-const figures = { "long-horizon": ArchitectureDiagram, "rl-loop": RlLoopDiagram, "agent-memory": MemoryDiagram };
+const figures = {
+  "long-horizon": ArchitectureDiagram,
+  "rl-loop": RlLoopDiagram,
+  "agent-memory": MemoryDiagram,
+  "eval-loop": EvalLoopDiagram,
+  "context-pipeline": ContextDiagram,
+  "tool-call": ToolCallDiagram,
+};
 
 // Inline markup: **bold**, *italic*, `code`, [label](href). Content is authored in blog.ts, never user input.
 const INLINE = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
