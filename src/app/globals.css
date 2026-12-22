@@ -7,6 +7,7 @@
 @import "../styles/about.css" layer(components);
 @import "../styles/footer.css" layer(components);
 @import "../styles/speaking.css" layer(components);
+@import "../styles/blog.css" layer(components);
 
 /* Lenis smooth-scroll base styles (copied from lenis/dist/lenis.css, which the package does not export). */
 html.lenis,
