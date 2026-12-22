@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DisplayText } from "@/components/blog/PostBody";
 import { MotionInit } from "@/components/chrome/MotionInit";
-import { blog, posts } from "@/content/blog";
+import { blog, sortedPosts } from "@/content/blog";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 export default function BlogIndex() {
-  const sorted = [...posts].sort((a, b) => b.published.localeCompare(a.published));
+  const sorted = sortedPosts();
 
   return (
     <>
@@ -47,7 +47,8 @@ export default function BlogIndex() {
                     <br />
                     {post.readingMinutes} min read
                   </span>
-                  <span className="ar-btn ar-btn--secondary ar-btn--sm" aria-hidden="true">
+                  {/* The whole row is the link; on phones the extra button only adds height. */}
+                  <span className="ar-btn ar-btn--secondary ar-btn--sm max-[720px]:hidden" aria-hidden="true">
                     Read
                   </span>
                 </Link>
