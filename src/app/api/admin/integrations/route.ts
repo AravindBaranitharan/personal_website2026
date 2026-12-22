@@ -39,10 +39,9 @@ export async function GET(request: Request) {
           ? {
               url: mcpUrl,
               token,
-              connectorUrl: `${mcpUrl}?token=${encodeURIComponent(token)}`,
               command: `claude mcp add --transport http routine ${mcpUrl} --header "Authorization: Bearer ${token}"`,
             }
-          : { url: mcpUrl, token: null, connectorUrl: null, command: null },
+          : { url: mcpUrl, token: null, command: null },
       },
       { headers: { "Cache-Control": "private, no-store" } },
     );

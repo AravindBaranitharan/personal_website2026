@@ -13,7 +13,7 @@ type IntegrationsInfo = {
   push: { publicKey: string | null; devices: number };
   schedules: { name: string; path: string; cron: string; timezone: string; label: string }[];
   calendar: { url: string; webcal: string; google: string } | null;
-  mcp: { url: string; token: string | null; connectorUrl: string | null; command: string | null };
+  mcp: { url: string; token: string | null; command: string | null };
 };
 
 type Note = { tone: "ok" | "error" | "info"; text: string } | null;
@@ -348,11 +348,10 @@ function ClaudeCard({ info, configured }: { info: IntegrationsInfo | null; confi
         Let Claude read today&apos;s routine, add and move tasks, log habits and pull stats. Tools: <code>get_today</code>, <code>add_task</code>, <code>update_task</code>,{" "}
         <code>complete_task</code>, <code>log_habit</code>, <code>add_habit</code>, <code>get_stats</code>.
       </p>
-      {mcp?.token && mcp.command && mcp.connectorUrl ? (
+      {mcp?.token && mcp.command ? (
         <div className="adm-int-fields">
           <CopyField label="Endpoint (Streamable HTTP, bearer token)" value={mcp.url} />
           <CopyField label="Claude Code" value={mcp.command} display={mask(mcp.command, mcp.token)} secret />
-          <CopyField label="claude.ai / Claude Desktop custom connector URL" value={mcp.connectorUrl} display={mask(mcp.connectorUrl, mcp.token)} secret />
         </div>
       ) : (
         <p className="adm-int-hint">

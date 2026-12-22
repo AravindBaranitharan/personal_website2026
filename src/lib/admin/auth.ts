@@ -9,7 +9,7 @@ export async function isAdmin(): Promise<boolean> {
 
 /**
  * True when the request carries ADMIN_API_TOKEN, as `Authorization: Bearer …` or (for calendar apps that
- * can't send headers) a `?token=` query parameter. Used by the MCP endpoint and the calendar feed.
+ * can't send headers) a `?token=` query parameter. The calendar feed accepts both; the MCP endpoint is header only.
  */
 export async function hasApiToken(request: Request, { allowQuery = false } = {}): Promise<boolean> {
   const expected = process.env.ADMIN_API_TOKEN;

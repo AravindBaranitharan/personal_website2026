@@ -5,6 +5,12 @@ export const metadata: Metadata = {
   title: { default: "routine", template: "%s · routine" },
   description: "Aravind's private routine tracker.",
   robots: { index: false, follow: false, nocache: true },
+  manifest: "/api/admin/manifest",
+  appleWebApp: { capable: true, title: "routine", statusBarStyle: "black-translucent" },
+  icons: {
+    icon: [{ url: "/api/admin/icons/192", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/api/admin/icons/180", sizes: "180x180" }],
+  },
 };
 
 export const viewport: Viewport = {

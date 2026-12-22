@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import type { AdminState } from "@/lib/admin/types";
 import { api } from "./api";
 import { HabitsView } from "./HabitsView";
+import { AdminReminderPing } from "./integrations/AdminReminderPing";
 import { QuickAdd } from "./QuickAdd";
 import { RecordView } from "./RecordView";
 import { SettingsView } from "./SettingsView";
@@ -148,6 +149,7 @@ export function AdminApp() {
 
   return (
     <div className="adm-app">
+      <AdminReminderPing />
       <header className="adm-top">
         <button className="adm-mark adm-mark--btn" onClick={() => setView("today")} aria-label="Today">
           ai<span>.</span>
