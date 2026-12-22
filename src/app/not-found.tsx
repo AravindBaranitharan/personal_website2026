@@ -1,8 +1,15 @@
 import Link from "next/link";
+import { Footer } from "@/components/chrome/Footer";
+import { Header } from "@/components/chrome/Header";
 import { MotionInit } from "@/components/chrome/MotionInit";
+import { MotionRuntime } from "@/components/chrome/MotionRuntime";
 
 export default function NotFound() {
+  // Unmatched URLs render here inside the bare root layout, so this page brings its own site chrome.
   return (
+    <div data-cursor-area="">
+    <Header />
+    <main id="main">
     <section className="ar-wash">
       <div className="ar-container grid min-h-[80svh] content-center gap-[var(--space-5)] pt-32 pb-[var(--space-9)]">
         <span className="ar-mono ar-muted">404 / Not found</span>
@@ -20,5 +27,9 @@ export default function NotFound() {
       </div>
       <MotionInit />
     </section>
+    </main>
+    <Footer />
+    <MotionRuntime />
+    </div>
   );
 }

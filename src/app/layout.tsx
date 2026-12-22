@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Footer } from "@/components/chrome/Footer";
-import { Header } from "@/components/chrome/Header";
-import { Intro } from "@/components/chrome/Intro";
-import { MotionRuntime } from "@/components/chrome/MotionRuntime";
 import { profile } from "@/content/site";
 import "./globals.css";
 
@@ -45,6 +41,7 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
+// Shared by the public site and the admin app (src/app/admin). Site chrome lives in (site)/layout.tsx.
 // Runs before paint: marks JS as available, restores the "intro seen" state, and reveals content if the runtime never loads.
 const bootScript = `(function(){var r=document.documentElement;r.classList.add('js');try{if(sessionStorage.getItem('ar-intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('ar-intro-seen')}else{r.classList.add('ar-intro-pending')}}catch(e){r.classList.add('ar-intro-seen')}setTimeout(function(){r.classList.add('ar-ready');r.classList.remove('ar-intro-pending')},4500)})();`;
 
@@ -55,18 +52,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       {/* suppressHydrationWarning: extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before React loads. */}
-      <body className="ar-page min-h-full" data-cursor-area="" suppressHydrationWarning>
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
-        >
-          Skip to content
-        </a>
-        <Intro />
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
-        <MotionRuntime />
+      <body className="ar-page min-h-full" suppressHydrationWarning>
+        {children}
       </body>
     </html>
   );
