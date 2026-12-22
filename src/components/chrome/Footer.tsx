@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { footer, profile, socials } from "@/content/site";
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { FooterScene } from "./FooterScene";
 
 const ICONS: Record<string, ReactNode> = {
@@ -43,6 +44,7 @@ function FooterLink({ href, children }: { href: string; children: ReactNode }) {
 /** Closing chapter (also the Contact anchor): brand, tagline and socials beside link columns, then a sunset scene. */
 export function Footer() {
   const iconLinks = [...socials, { label: "Email", href: `mailto:${profile.email}` }];
+  const tel = `tel:${profile.phone.replace(/[^\d+]/g, "")}`;
 
   return (
     <footer id="contact" className="ar-foot" aria-label="Contact">
@@ -52,10 +54,15 @@ export function Footer() {
             {profile.name}
           </Link>
           <p className="ar-foot__tagline">{footer.tagline}</p>
-          <p className="ar-foot__contact">
-            <span className="select-all">{profile.email}</span>
-            <span>{profile.phone}</span>
-          </p>
+          <div className="ar-foot__contact">
+            <p className="ar-foot__email">
+              <a href={`mailto:${profile.email}`}>{profile.email}</a>
+              <CopyEmailButton email={profile.email} className="ar-foot__copy" label="Copy" />
+            </p>
+            <p>
+              <a href={tel}>{profile.phone}</a>
+            </p>
+          </div>
           <ul className="ar-foot__icons" aria-label="Elsewhere">
             {iconLinks.map((s) => (
               <li key={s.label}>

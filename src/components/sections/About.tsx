@@ -5,7 +5,9 @@ import { about, profile, socials } from "@/content/site";
  * Right: a sticky "Currently" card (role, availability, facts, focus, links) with a rotating badge.
  */
 export function About() {
-  const ring = `${profile.role} · ${profile.company} · `.repeat(2);
+  // One lap of the ring, stretched to its exact circumference (2π × 50) so the trailing "·" meets the first letter
+  // instead of the text running past the end of the path and clipping mid-word.
+  const ring = `${profile.role} · ${profile.company} · `;
 
   return (
     // Sits above the hero (which lags under parallax) so it visibly slides over it.
@@ -50,7 +52,9 @@ export function About() {
                   <path id="about-ring" d="M66 66m-50 0a50 50 0 1 1 100 0a50 50 0 1 1 -100 0" />
                 </defs>
                 <text>
-                  <textPath href="#about-ring">{ring}</textPath>
+                  <textPath href="#about-ring" textLength="314" lengthAdjust="spacing">
+                    {ring}
+                  </textPath>
                 </text>
               </svg>
               <b>a.</b>
