@@ -1,3 +1,4 @@
+import { BackToTop } from "@/components/chrome/BackToTop";
 import { Footer } from "@/components/chrome/Footer";
 import { Header } from "@/components/chrome/Header";
 import { Intro } from "@/components/chrome/Intro";
@@ -17,6 +18,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <Header />
       <main id="main">{children}</main>
       <Footer />
+      <BackToTop />
       <MotionRuntime />
     </div>
   );

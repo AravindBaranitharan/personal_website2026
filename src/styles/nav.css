@@ -41,6 +41,40 @@
 .ar-navdark__link:hover { color: var(--pink-soft); }
 .ar-navdark__link[data-active] { color: var(--ink); }
 .ar-navdark__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* Back to top: a small ink disc, bottom right, that rises in once the nav pill has scrolled away. */
+.ar-totop {
+  position: fixed;
+  z-index: 60;
+  right: max(var(--space-4), env(safe-area-inset-right, 0px));
+  bottom: max(var(--space-4), env(safe-area-inset-bottom, 0px));
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--shadow-nav), inset 0 0 0 1px color-mix(in srgb, var(--paper) 12%, transparent);
+  opacity: 0;
+  transform: translateY(16px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 300ms var(--ease-ui), transform 540ms var(--spring-snappy), background-color 200ms ease-out, color 200ms ease-out;
+}
+.ar-totop[data-shown] { opacity: 1; transform: none; pointer-events: auto; }
+.ar-totop svg { width: 18px; height: 18px; transition: transform 200ms ease-out; }
+.ar-totop:hover { background: var(--pink); color: var(--on-pink); }
+.ar-totop:hover svg { transform: translateY(-2px); }
+.ar-totop:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+@media (min-width: 768px) {
+  .ar-totop { right: max(var(--space-6), env(safe-area-inset-right, 0px)); bottom: max(var(--space-6), env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-totop, .ar-totop svg { transition: none; }
+  .ar-totop { transform: none; }
+}
+/* <main> only takes focus programmatically (back to top); it doesn't need a ring around the whole page. */
+#main[tabindex="-1"]:focus { outline: none; }
+
 @media (max-width: 480px) {
   .ar-navdark { height: 48px; padding: 5px; }
   .ar-navdark__indicator { top: 5px; bottom: 5px; }
