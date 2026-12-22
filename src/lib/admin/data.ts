@@ -318,12 +318,13 @@ export async function deleteTask(sql: Sql, id: number) {
 export async function loadHistory(sql: Sql, { days = 30 }: { days?: number } = {}) {
   const from = addDays(dayKey(), -days);
   const rows = (await sql`
-    select 'task' as kind, t.id, t.title, null as emoji, null as color, t.completed_at as at, 'done' as status
+    select 'task' as kind, t.id, t.title, null as emoji, null as color, t.completed_at as at,
+           (t.completed_at at time zone ${TIMEZONE})::date::text as day, 'done' as status
     from admin_tasks t where t.stage = 'done' and t.completed_at >= ${from}::date
     union all
-    select 'habit' as kind, h.id, h.title, h.emoji, h.color, l.logged_at as at, l.status
+    select 'habit' as kind, h.id, h.title, h.emoji, h.color, l.logged_at as at, l.day::text as day, l.status
     from admin_habit_logs l join admin_habits h on h.id = l.habit_id where l.day >= ${from}::date
-    order by at desc
-    limit 300`) as { kind: "task" | "habit"; id: number; title: string; emoji: string | null; color: HabitColor | null; at: string | Date; status: string }[];
+    order by day desc, at desc
+    limit 300`) as { kind: "task" | "habit"; id: number; title: string; emoji: string | null; color: HabitColor | null; at: string | Date; day: string; status: string }[];
   return rows.map((r) => ({ ...r, id: Number(r.id), at: iso(r.at)! }));
 }
