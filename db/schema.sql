@@ -83,3 +83,25 @@ create table if not exists admin_login_attempts (
 );
 
 create index if not exists admin_login_attempts_idx on admin_login_attempts (ip_hash, created_at);
+
+-- ─── Admin: reminders and connectors ─────────────────────────────────────────────────────────────
+
+-- Web push subscriptions, one per browser/device that enabled notifications in the admin app.
+create table if not exists admin_push_subscriptions (
+  id           bigint generated always as identity primary key,
+  endpoint     text        not null unique,
+  p256dh       text        not null,
+  auth         text        not null,
+  user_agent   text,
+  created_at   timestamptz not null default now(),
+  last_sent_at timestamptz
+);
+
+-- One row per habit per day once its reminder went out, so the dispatcher never repeats itself.
+create table if not exists admin_reminder_log (
+  habit_id bigint      not null references admin_habits (id) on delete cascade,
+  day      date        not null,
+  channel  text        not null default 'push' check (channel in ('push', 'email')),
+  sent_at  timestamptz not null default now(),
+  primary key (habit_id, day)
+);
