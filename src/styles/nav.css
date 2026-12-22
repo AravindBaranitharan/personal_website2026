@@ -54,7 +54,8 @@
   border-radius: var(--radius-pill);
   background: var(--ink);
   color: var(--paper);
-  box-shadow: var(--shadow-nav), inset 0 0 0 1px color-mix(in srgb, var(--paper) 12%, transparent);
+  /* The light inner ring keeps the disc visible over the night chapter, where ink on night would vanish. */
+  box-shadow: var(--shadow-nav), inset 0 0 0 1.5px color-mix(in srgb, var(--paper) 30%, transparent);
   opacity: 0;
   transform: translateY(16px) scale(0.9);
   pointer-events: none;
