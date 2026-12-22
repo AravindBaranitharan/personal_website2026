@@ -58,9 +58,15 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
     headline: shareTitle,
     description: post.dek,
     datePublished: post.published,
-    author: { "@type": "Person", name: profile.name, url: profile.siteUrl },
+    dateModified: post.published,
+    author: { "@type": "Person", "@id": `${profile.siteUrl}/#person`, name: profile.name, url: profile.siteUrl },
+    publisher: { "@type": "Person", "@id": `${profile.siteUrl}/#person`, name: profile.name, url: profile.siteUrl },
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,
+    inLanguage: "en",
+    timeRequired: `PT${post.readingMinutes}M`,
     keywords: post.tags.join(", "),
+    articleSection: "AI engineering",
   };
 
   return (
