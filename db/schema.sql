@@ -25,3 +25,61 @@ create table if not exists blog_ratings (
   updated_at timestamptz not null default now(),
   primary key (post_slug, visitor_id)
 );
+
+-- ─── Admin: personal routine tracker (admin.aravindbaranitharan.in) ─────────────────────────────
+-- Single owner, no user ids. Days are calendar dates in ADMIN_TIMEZONE (default Asia/Kolkata).
+
+-- Habits: recurring routine items scheduled on chosen weekdays.
+create table if not exists admin_habits (
+  id          bigint generated always as identity primary key,
+  title       text        not null check (char_length(title) between 1 and 120),
+  notes       text        check (notes is null or char_length(notes) <= 1000),
+  emoji       text        check (emoji is null or char_length(emoji) <= 8),
+  color       text        not null default 'pink' check (color in ('pink', 'lime', 'sky', 'amber', 'violet', 'mint')),
+  days        smallint[]  not null default '{0,1,2,3,4,5,6}', -- weekdays it's due, 0 = Sunday
+  part_of_day text        not null default 'anytime' check (part_of_day in ('morning', 'afternoon', 'evening', 'anytime')),
+  remind_at   time,                                         -- local reminder time, null = no reminder
+  sort        integer     not null default 0,
+  archived    boolean     not null default false,
+  created_at  timestamptz not null default now()
+);
+
+-- One row per habit per day it was checked off (or deliberately skipped).
+create table if not exists admin_habit_logs (
+  habit_id  bigint      not null references admin_habits (id) on delete cascade,
+  day       date        not null,
+  status    text        not null default 'done' check (status in ('done', 'skipped')),
+  logged_at timestamptz not null default now(),
+  primary key (habit_id, day)
+);
+
+create index if not exists admin_habit_logs_day_idx on admin_habit_logs (day);
+
+-- Tasks: one-off work that moves through stages todo → doing → done.
+create table if not exists admin_tasks (
+  id           bigint generated always as identity primary key,
+  title        text        not null check (char_length(title) between 1 and 200),
+  notes        text        check (notes is null or char_length(notes) <= 4000),
+  stage        text        not null default 'todo' check (stage in ('todo', 'doing', 'done')),
+  priority     smallint    not null default 2 check (priority between 1 and 3), -- 1 = high
+  due_on       date,
+  remind_at    timestamptz,                                -- exact reminder moment, null = none
+  reminded_at  timestamptz,                                -- set once the reminder has gone out
+  tags         text[]      not null default '{}',
+  started_at   timestamptz,
+  completed_at timestamptz,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
+create index if not exists admin_tasks_stage_idx on admin_tasks (stage, due_on);
+create index if not exists admin_tasks_done_idx on admin_tasks (completed_at) where stage = 'done';
+
+-- Login attempts, for rate limiting the admin password form.
+create table if not exists admin_login_attempts (
+  ip_hash    text        not null,
+  ok         boolean     not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists admin_login_attempts_idx on admin_login_attempts (ip_hash, created_at);
