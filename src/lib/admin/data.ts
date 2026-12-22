@@ -141,8 +141,9 @@ export function integrationsStatus(): AdminState["integrations"] {
   return {
     email: Boolean((env.SMTP_USER || env.EMAIL) && (env.SMTP_PASS || env.EMAIL_PASS)),
     push: Boolean(env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY),
-    calendar: Boolean(env.ADMIN_API_TOKEN),
-    mcp: Boolean(env.ADMIN_API_TOKEN),
+    // hasApiToken() refuses tokens shorter than 24 characters, so a short one counts as not configured.
+    calendar: (env.ADMIN_API_TOKEN?.length ?? 0) >= 24,
+    mcp: (env.ADMIN_API_TOKEN?.length ?? 0) >= 24,
   };
 }
 

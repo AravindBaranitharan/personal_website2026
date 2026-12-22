@@ -1,0 +1,120 @@
+/* Settings → Connections (IntegrationsPanel). Every class is prefixed adm-int- so nothing leaks. */
+
+.adm-int {
+  --int-bg: #0b0b0b;
+  --int-raised: #161616;
+  --int-raised-2: #1e1e1e;
+  --int-line: #262626;
+  --int-text: #fff;
+  --int-muted: #8d8d8d;
+  --int-pink: #ff2dab;
+  --int-lime: #d4ff3f;
+  --int-sky: #5cc8ff;
+  --int-violet: #a98bff;
+  --int-danger: #ff6b5e;
+  --int-radius: 16px;
+
+  display: grid;
+  gap: 20px;
+  color: var(--int-text);
+  font-family: var(--font-sans);
+}
+
+.adm-int code { font-family: var(--font-mono); font-size: 0.86em; color: var(--int-text); background: var(--int-raised-2); border-radius: 6px; padding: 1px 6px; }
+.adm-int em { font-style: normal; color: var(--int-text); }
+
+.adm-int-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.adm-int-title { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.adm-int-title span { color: var(--int-pink); }
+.adm-int-sub { margin: 6px 0 0; color: var(--int-muted); font-size: 14px; }
+
+.adm-int-summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.adm-int-summary li {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 5px 10px; border-radius: 999px; border: 1px solid var(--int-line); color: var(--int-muted);
+}
+.adm-int-summary li::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 6px; background: #444; vertical-align: 1px; }
+.adm-int-summary li.is-on { color: var(--int-text); border-color: #333; }
+.adm-int-summary li.is-on::before { background: var(--int-lime); box-shadow: 0 0 8px rgba(212, 255, 63, 0.6); }
+
+.adm-int-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+
+.adm-int-card {
+  display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  padding: 20px; border-radius: var(--int-radius);
+  background: var(--int-raised); border: 1px solid var(--int-line);
+}
+.adm-int-card--wide { grid-column: 1 / -1; }
+.adm-int-card__head { display: flex; align-items: center; gap: 10px; }
+.adm-int-card__title { margin: 0; flex: 1; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+
+.adm-int-dot { width: 10px; height: 10px; border-radius: 10px; flex: none; }
+.adm-int-dot--pink { background: var(--int-pink); }
+.adm-int-dot--lime { background: var(--int-lime); }
+.adm-int-dot--sky { background: var(--int-sky); }
+.adm-int-dot--violet { background: var(--int-violet); }
+
+.adm-int-pill {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+  padding: 4px 9px; border-radius: 999px; color: var(--int-muted); background: var(--int-raised-2);
+}
+.adm-int-pill--on { color: #0b0b0b; background: var(--int-lime); }
+
+.adm-int-copy { margin: 0; font-size: 14px; line-height: 1.55; color: #d6d6d6; }
+.adm-int-muted { color: var(--int-muted); }
+.adm-int-hint { margin: 0; font-size: 13px; line-height: 1.55; color: var(--int-muted); }
+
+.adm-int-schedule { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.adm-int-schedule li {
+  display: flex; justify-content: space-between; gap: 12px; align-items: center;
+  padding: 9px 12px; border-radius: 10px; background: var(--int-bg); font-size: 13px; color: #d6d6d6;
+}
+.adm-int-schedule code { flex: none; white-space: nowrap; background: none; padding: 0; color: var(--int-lime); }
+
+.adm-int-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.adm-int-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 38px; padding: 0 16px; border-radius: 999px;
+  font: 600 14px/1 var(--font-sans); letter-spacing: -0.01em; text-decoration: none;
+  color: var(--int-text); background: var(--int-raised-2); border: 1px solid #2e2e2e;
+  cursor: pointer; transition: transform 160ms cubic-bezier(0.27, 0, 0.51, 1), background 160ms, border-color 160ms;
+}
+.adm-int-btn:hover { border-color: #444; background: #242424; }
+.adm-int-btn:active { transform: scale(0.97); }
+.adm-int-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.adm-int-btn--primary { color: #0b0b0b; background: var(--int-pink); border-color: var(--int-pink); }
+.adm-int-btn--primary:hover { background: #ff5cbe; border-color: #ff5cbe; }
+.adm-int-btn:focus-visible, .adm-int-icon-btn:focus-visible, .adm-int-link:focus-visible { outline: 2px solid var(--int-pink); outline-offset: 2px; }
+
+.adm-int-fields { display: grid; gap: 12px; }
+.adm-int-field { display: grid; gap: 6px; min-width: 0; }
+.adm-int-field__label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--int-muted); }
+.adm-int-field__row {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+  padding: 6px 6px 6px 12px; border-radius: 12px; background: var(--int-bg); border: 1px solid var(--int-line);
+}
+.adm-int .adm-int-field__value {
+  flex: 1; min-width: 0; padding: 0; background: none; border-radius: 0;
+  font-size: 12.5px; line-height: 1.5; color: #e8e8e8;
+  overflow-x: auto; white-space: nowrap; scrollbar-width: none;
+}
+.adm-int .adm-int-field__value::-webkit-scrollbar { display: none; }
+.adm-int-icon-btn {
+  flex: none; min-height: 30px; padding: 0 12px; border-radius: 8px; border: 0; cursor: pointer;
+  font: 500 11px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--int-text); background: var(--int-raised-2);
+}
+.adm-int-icon-btn:hover { background: #2a2a2a; }
+.adm-int-icon-btn--done { color: #0b0b0b; background: var(--int-lime); }
+.adm-int-icon-btn--done:hover { background: var(--int-lime); }
+
+.adm-int-note { margin: 0; font-size: 13px; line-height: 1.5; padding: 10px 12px; border-radius: 10px; background: var(--int-bg); }
+.adm-int-note--ok { color: var(--int-lime); }
+.adm-int-note--info { color: var(--int-muted); }
+.adm-int-note--error { color: var(--int-danger); }
+.adm-int-link { padding: 0; border: 0; background: none; color: var(--int-pink); font: inherit; text-decoration: underline; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-int-btn { transition: none; }
+  .adm-int-btn:active { transform: none; }
+}
