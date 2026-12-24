@@ -1126,6 +1126,26 @@ export const posts: Post[] = [
 
 export const getPost = (slug: string) => posts.find((p) => p.slug === slug);
 
+/** Newest first. The sort is stable, so posts published on the same day keep their order in `posts`. */
+export const sortedPosts = () => [...posts].sort((a, b) => b.published.localeCompare(a.published));
+
+/**
+ * What to read after `slug`: the newer and older neighbours in the index, topped up from the newest posts so there
+ * are always two (the newest post has no newer neighbour, the oldest no older one).
+ */
+export function getOnwardPosts(slug: string): { post: Post; label: string }[] {
+  const sorted = sortedPosts();
+  const i = sorted.findIndex((p) => p.slug === slug);
+  const picks: { post: Post; label: string }[] = [];
+  if (i > 0) picks.push({ post: sorted[i - 1], label: "Newer post" });
+  if (i >= 0 && i < sorted.length - 1) picks.push({ post: sorted[i + 1], label: "Older post" });
+  for (const post of sorted) {
+    if (picks.length >= 2) break;
+    if (post.slug !== slug && !picks.some((p) => p.post.slug === post.slug)) picks.push({ post, label: "More reading" });
+  }
+  return picks;
+}
+
 /** The headings readers can tag feedback with, in reading order. */
 export function getConcepts(post: Post): { id: string; title: string }[] {
   return post.blocks.flatMap((b) => (b.type === "h2" && b.concept ? [{ id: b.id, title: b.text }] : []));

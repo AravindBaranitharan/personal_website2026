@@ -1,21 +1,24 @@
 import { ImageResponse } from "next/og";
-import { getPost, posts } from "@/content/blog";
 import { profile } from "@/content/site";
 
-// The preview card WhatsApp, LinkedIn and X show when the post is shared.
-export const alt = "Blog post by Aravind Baranitharan";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+// Shared preview card for opengraph-image routes: jet black, the pink/chartreuse node motif top right,
+// a mono kicker, a huge lowercase title, an optional dek and a mono footer line.
+export const ogSize = { width: 1200, height: 630 };
+export const ogContentType = "image/png";
 
-export function generateStaticParams() {
-  return posts.map((post) => ({ slug: post.slug }));
-}
-
-export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const post = getPost(slug);
-  const title = post ? `${post.title.toLowerCase()}.` : "blog.";
-
+export function ogCard({
+  kicker,
+  title,
+  dek,
+  footer = `${profile.name} · AI Engineer`,
+  titleSize = 128,
+}: {
+  kicker: string;
+  title: string;
+  dek?: string;
+  footer?: string;
+  titleSize?: number;
+}) {
   return new ImageResponse(
     (
       <div
@@ -37,18 +40,14 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         <div style={{ position: "absolute", right: 380, top: 230, width: 44, height: 44, borderRadius: 999, background: "#d4ff3f", display: "flex" }} />
         <div style={{ position: "absolute", right: 300, top: 40, width: 28, height: 28, borderRadius: 999, background: "#d4ff3f", display: "flex" }} />
 
-        <div style={{ display: "flex", fontSize: 22, letterSpacing: 3, textTransform: "uppercase", color: "#d4ff3f" }}>
-          {profile.shortName} · blog
-        </div>
+        <div style={{ display: "flex", fontSize: 22, letterSpacing: 3, textTransform: "uppercase", color: "#d4ff3f" }}>{kicker}</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ display: "flex", fontSize: 128, fontWeight: 800, lineHeight: 0.9, letterSpacing: -6, maxWidth: 900 }}>{title}</div>
-          {post && <div style={{ display: "flex", fontSize: 30, lineHeight: 1.3, color: "#c9c9c9", maxWidth: 900 }}>{post.dek}</div>}
+          <div style={{ display: "flex", fontSize: titleSize, fontWeight: 800, lineHeight: 0.9, letterSpacing: -6, maxWidth: 900 }}>{title}</div>
+          {dek && <div style={{ display: "flex", fontSize: 30, lineHeight: 1.3, color: "#c9c9c9", maxWidth: 900 }}>{dek}</div>}
         </div>
-        <div style={{ display: "flex", fontSize: 22, letterSpacing: 2, textTransform: "uppercase", color: "#8d8d8d" }}>
-          {profile.name} · AI Engineer
-        </div>
+        <div style={{ display: "flex", fontSize: 22, letterSpacing: 2, textTransform: "uppercase", color: "#8d8d8d" }}>{footer}</div>
       </div>
     ),
-    size,
+    ogSize,
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { z } from "zod";
 import { contactFormSchema, type ContactFormInput, type ContactFormIssues } from "@/lib/contact-schema";
 
@@ -189,32 +189,5 @@ export function ContactForm() {
   );
 }
 
-/** Copies an address to the clipboard and announces the result. The address itself stays selectable text beside it. */
-export function CopyEmailButton({ email }: { email: string }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  const timer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(email);
-      setState("copied");
-    } catch {
-      setState("failed");
-    }
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setState("idle"), 2400);
-  }
-
-  return (
-    <>
-      <button type="button" className="ar-btn ar-btn--secondary ar-btn--sm" onClick={copy}>
-        {state === "copied" ? "Copied" : "Copy email"}
-      </button>
-      <span role="status" aria-live="polite" className="ar-sr">
-        {state === "copied" ? "Email address copied to the clipboard." : state === "failed" ? "Couldn't copy. Select the address to copy it." : ""}
-      </span>
-    </>
-  );
-}
+// The copy button now lives in components/ui so the footer can use it too.
+export { CopyEmailButton } from "@/components/ui/CopyEmailButton";

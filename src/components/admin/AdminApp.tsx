@@ -1,0 +1,230 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { AdminState } from "@/lib/admin/types";
+import { api } from "./api";
+import { HabitsView } from "./HabitsView";
+import { AdminReminderPing } from "./integrations/AdminReminderPing";
+import { QuickAdd } from "./QuickAdd";
+import { RecordView } from "./RecordView";
+import { SettingsView } from "./SettingsView";
+import { TasksView } from "./TasksView";
+import { TodayView } from "./TodayView";
+
+export type View = "today" | "tasks" | "habits" | "record" | "settings";
+
+const VIEWS: { id: View; label: string; key: string; icon: string }[] = [
+  { id: "today", label: "Today", key: "1", icon: "◐" },
+  { id: "tasks", label: "Tasks", key: "2", icon: "▤" },
+  { id: "habits", label: "Habits", key: "3", icon: "↻" },
+  { id: "record", label: "Record", key: "4", icon: "▦" },
+  { id: "settings", label: "Settings", key: "5", icon: "⚙" },
+];
+
+// The current view lives in the URL hash, so the back button moves between sections.
+function readHash(): View {
+  const h = window.location.hash.slice(1);
+  return VIEWS.some((v) => v.id === h) ? (h as View) : "today";
+}
+function subscribeHash(cb: () => void) {
+  window.addEventListener("popstate", cb);
+  window.addEventListener("adm:view", cb);
+  return () => {
+    window.removeEventListener("popstate", cb);
+    window.removeEventListener("adm:view", cb);
+  };
+}
+
+export type Toast = { id: number; text: string; undo?: () => void; tone?: "error" | "win" };
+
+/** Shared by every view: apply an optimistic change, run the request, then adopt the server's state. */
+export type Mutate = (opts: {
+  optimistic?: (s: AdminState) => AdminState;
+  run: () => Promise<AdminState>;
+  toast?: Omit<Toast, "id">;
+}) => Promise<boolean>;
+
+export function AdminApp() {
+  const [state, setState] = useState<AdminState | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const view = useSyncExternalStore(subscribeHash, readHash, () => "today" as View);
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const toastId = useRef(0);
+  const reminded = useRef(new Set<string>());
+
+  const setView = useCallback((v: View) => {
+    if (v === readHash()) return;
+    history.pushState(null, "", v === "today" ? window.location.pathname : `#${v}`);
+    window.dispatchEvent(new Event("adm:view"));
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, []);
+
+  const pushToast = useCallback((t: Omit<Toast, "id">) => {
+    const id = ++toastId.current;
+    setToasts((ts) => [...ts.slice(-2), { ...t, id }]);
+    setTimeout(() => setToasts((ts) => ts.filter((x) => x.id !== id)), t.undo ? 6000 : 3500);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    try {
+      setState(await api.state());
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't load your routine.");
+    }
+  }, []);
+
+  const mutate: Mutate = useCallback(
+    async ({ optimistic, run, toast }) => {
+      if (optimistic) setState((s) => (s ? optimistic(s) : s));
+      try {
+        setState(await run());
+        if (toast) pushToast(toast);
+        return true;
+      } catch (err) {
+        pushToast({ text: err instanceof Error ? err.message : "That didn't save.", tone: "error" });
+        void refresh();
+        return false;
+      }
+    },
+    [pushToast, refresh],
+  );
+
+  // Initial load, refresh on focus and once a minute (catches the day rolling over).
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading data from the API on mount (state is set after the await)
+    void refresh();
+    const onFocus = () => document.visibilityState === "visible" && refresh();
+    document.addEventListener("visibilitychange", onFocus);
+    const t = setInterval(refresh, 60_000);
+    return () => {
+      document.removeEventListener("visibilitychange", onFocus);
+      clearInterval(t);
+    };
+  }, [refresh]);
+
+  // Keyboard: 1–5 switch views, n or / focuses quick add.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.closest("input, textarea, select, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
+      const v = VIEWS.find((x) => x.key === e.key);
+      if (v) return setView(v.id);
+      if (e.key === "n" || e.key === "/") {
+        e.preventDefault();
+        document.getElementById("adm-quick")?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [setView]);
+
+  // In-app reminders while the tab is open (push and email cover the rest).
+  useEffect(() => {
+    if (!state) return;
+    const now = new Date();
+    const clock = new Intl.DateTimeFormat("en-GB", { timeZone: state.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+    for (const h of state.habits) {
+      const key = `h${h.id}:${state.today}`;
+      if (h.archived || !h.dueToday || h.todayStatus || !h.remindAt || h.remindAt > clock || reminded.current.has(key)) continue;
+      reminded.current.add(key);
+      pushToast({ text: `${h.emoji ?? "⏰"} Time for: ${h.title}` });
+    }
+    for (const t of state.tasks) {
+      const key = `t${t.id}`;
+      if (t.stage === "done" || !t.remindAt || new Date(t.remindAt) > now || reminded.current.has(key)) continue;
+      if (now.getTime() - new Date(t.remindAt).getTime() > 6 * 3600_000) continue;
+      reminded.current.add(key);
+      pushToast({ text: `⏰ ${t.title}` });
+    }
+  }, [state, pushToast]);
+
+  const logout = async () => {
+    await api.logout().catch(() => null);
+    window.location.href = window.location.pathname.startsWith("/admin") ? "/admin/login" : "/login";
+  };
+
+  const dueCount = state ? state.totals.habitsDueToday - state.totals.habitsDoneToday : 0;
+  const openCount = state?.totals.tasksOpen ?? 0;
+
+  return (
+    <div className="adm-app">
+      <AdminReminderPing />
+      <header className="adm-top">
+        <button className="adm-mark adm-mark--btn" onClick={() => setView("today")} aria-label="Today">
+          ai<span>.</span>
+        </button>
+        <nav className="adm-tabs" aria-label="Sections">
+          {VIEWS.map((v) => (
+            <button key={v.id} className="adm-tab" aria-current={view === v.id ? "page" : undefined} onClick={() => setView(v.id)}>
+              <span className="adm-tab__icon" aria-hidden="true">
+                {v.icon}
+              </span>
+              <span className="adm-tab__label">{v.label}</span>
+              {v.id === "today" && dueCount > 0 ? <span className="adm-badge">{dueCount}</span> : null}
+              {v.id === "tasks" && openCount > 0 ? <span className="adm-badge adm-badge--quiet">{openCount}</span> : null}
+            </button>
+          ))}
+        </nav>
+        <button className="adm-btn adm-btn--ghost adm-top__out" onClick={logout}>
+          sign out
+        </button>
+      </header>
+
+      <main className="adm-main" id="main">
+        {!state && !error ? <Skeleton /> : null}
+        {error && !state ? (
+          <div className="adm-empty">
+            <p className="adm-empty__title">Couldn&apos;t load.</p>
+            <p className="adm-muted">{error}</p>
+            <button className="adm-btn" onClick={refresh}>
+              try again
+            </button>
+          </div>
+        ) : null}
+        {state ? (
+          <>
+            {view !== "settings" && view !== "record" ? <QuickAdd state={state} mutate={mutate} /> : null}
+            <div className="adm-view" key={view}>
+              {view === "today" && <TodayView state={state} mutate={mutate} setView={setView} />}
+              {view === "tasks" && <TasksView state={state} mutate={mutate} />}
+              {view === "habits" && <HabitsView state={state} mutate={mutate} />}
+              {view === "record" && <RecordView state={state} />}
+              {view === "settings" && <SettingsView state={state} onLogout={logout} />}
+            </div>
+          </>
+        ) : null}
+      </main>
+
+      <div className="adm-toasts" role="status" aria-live="polite">
+        {toasts.map((t) => (
+          <div key={t.id} className="adm-toast" data-tone={t.tone}>
+            <span>{t.text}</span>
+            {t.undo ? (
+              <button
+                className="adm-toast__undo"
+                onClick={() => {
+                  t.undo?.();
+                  setToasts((ts) => ts.filter((x) => x.id !== t.id));
+                }}
+              >
+                undo
+              </button>
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Skeleton() {
+  return (
+    <div className="adm-skeleton" aria-label="Loading">
+      <i style={{ width: "60%", height: 72 }} />
+      <i style={{ width: "100%", height: 56 }} />
+      <i style={{ width: "100%", height: 120 }} />
+      <i style={{ width: "100%", height: 120 }} />
+    </div>
+  );
+}

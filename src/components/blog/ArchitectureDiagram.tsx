@@ -1,4 +1,4 @@
-import { Badge, Label, Meta, Title } from "./DiagramParts";
+import { Badge, DiagramScroll, Label, Meta, Title } from "./DiagramParts";
 
 /**
  * The long-horizon agent architecture, drawn in the palette. Numbers match the walkthrough under it.
@@ -8,7 +8,7 @@ import { Badge, Label, Meta, Title } from "./DiagramParts";
 export function ArchitectureDiagram({ caption }: { caption: string }) {
   return (
     <figure className="m-0 grid gap-[var(--space-3)]">
-      <div className="overflow-x-auto rounded-[var(--radius-lg)] bg-band" data-lenis-prevent-horizontal="">
+      <DiagramScroll label="Long-horizon agent architecture">
         <svg
           viewBox="0 0 1200 760"
           className="block h-auto w-full min-w-[760px]"
@@ -187,7 +187,7 @@ export function ArchitectureDiagram({ caption }: { caption: string }) {
             ))}
           </g>
         </svg>
-      </div>
+      </DiagramScroll>
       <figcaption className="ar-mono ar-muted">Fig. 1 · The proposed architecture. Numbers match the walkthrough below.</figcaption>
     </figure>
   );

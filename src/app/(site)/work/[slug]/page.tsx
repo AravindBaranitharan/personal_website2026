@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
     description: project.summary,
     alternates: { canonical: `/work/${project.slug}` },
     openGraph: { title: project.title, description: project.summary, url: `/work/${project.slug}`, type: "article" },
-    twitter: { title: project.title, description: project.summary },
+    twitter: { card: "summary_large_image", title: project.title, description: project.summary },
   };
 }
 

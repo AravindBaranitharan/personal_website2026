@@ -44,6 +44,29 @@ export function Label({ x, y, children, anchor = "middle" }: { x: number; y: num
   );
 }
 
+/**
+ * The sideways scroller every figure sits in. Below ~760px the drawing is wider than the screen, so the scroller is
+ * focusable (arrow keys scroll it) and a hint under it says there's more to the right.
+ */
+export function DiagramScroll({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-[var(--space-2)]">
+      <div
+        className="ar-diagram-scroll overflow-x-auto rounded-[var(--radius-lg)] bg-band"
+        data-lenis-prevent-horizontal=""
+        tabIndex={0}
+        role="region"
+        aria-label={label}
+      >
+        {children}
+      </div>
+      <p className="ar-mono ar-muted m-0 md:hidden" aria-hidden="true">
+        Swipe for the whole figure →
+      </p>
+    </div>
+  );
+}
+
 /** The figure shell: banded card, faint grid, arrow markers (`${id}-arrow`, `${id}-arrow-pink`), sideways scroll on narrow screens. */
 export function DiagramFrame({
   id,
@@ -64,7 +87,7 @@ export function DiagramFrame({
 }) {
   return (
     <figure className="m-0 grid gap-[var(--space-3)]">
-      <div className="overflow-x-auto rounded-[var(--radius-lg)] bg-band" data-lenis-prevent-horizontal="">
+      <DiagramScroll label={title}>
         <svg viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full min-w-[760px]" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
           <title id={`${id}-title`}>{title}</title>
           <desc id={`${id}-desc`}>{caption}</desc>
@@ -82,7 +105,7 @@ export function DiagramFrame({
           <rect width={width} height={height} fill={`url(#${id}-grid)`} />
           {children}
         </svg>
-      </div>
+      </DiagramScroll>
       <figcaption className="ar-mono ar-muted">{figcaption}</figcaption>
     </figure>
   );
