@@ -1,5 +1,6 @@
 "use client";
 
+import type { PrepCard, PrepSettings, PrepState, PrepTopic } from "@/lib/admin/prep-plan";
 import type { AdminState, Habit, Task, TeamData, TeamMessage } from "@/lib/admin/types";
 
 export class ApiError extends Error {
@@ -57,6 +58,14 @@ export const api = {
   sendMessage: (m: MessageDraft) => call<WithTeam & { message: TeamMessage }>("/api/admin/team/send", { method: "POST", json: m }),
   saveEmailAccount: (a: EmailAccountDraft) => call<WithTeam>("/api/admin/email-account", { method: "POST", json: a }).then((r) => r.team),
   deleteEmailAccount: () => call<WithTeam>("/api/admin/email-account", { method: "DELETE" }).then((r) => r.team),
+  prep: () => call<{ prep: PrepState }>("/api/admin/prep").then((r) => r.prep),
+  savePrepPlan: (p: Partial<PrepSettings>) => call<{ prep: PrepState }>("/api/admin/prep", { method: "PATCH", json: p }).then((r) => r.prep),
+  prepTopic: (slug: string) => call<{ topic: PrepTopic }>(`/api/admin/prep/topics/${encodeURIComponent(slug)}`).then((r) => r.topic),
+  updatePrepLesson: (id: number, p: { done?: boolean; notes?: string }) =>
+    call<{ prep: PrepState }>(`/api/admin/prep/lessons/${id}`, { method: "PATCH", json: p }).then((r) => r.prep),
+  prepCards: (mode: "due" | "mock") => call<{ cards: PrepCard[] }>(`/api/admin/prep/cards?mode=${mode}`).then((r) => r.cards),
+  ratePrepCard: (r: { lessonId: number; question: number; rating: "again" | "hard" | "good" }) =>
+    call<{ prep: PrepState }>("/api/admin/prep/cards", { method: "POST", json: r }).then((x) => x.prep),
   logout: () => call<object>("/api/admin/logout", { method: "POST" }),
 };
 

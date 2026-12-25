@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getSql } from "@/lib/db";
 import { createHabit, createTask, deleteHabit, deleteTask, loadState, logHabit, updateTask } from "./data";
 import { emailStatus } from "./email-account";
+import { registerPrepTools } from "./prep-mcp";
 import { habitInput, taskInput, taskPatch, teamMessageInput } from "./schemas";
 import { listMembers, sendTeamMessage } from "./team";
 import { addDays, clockKey, dayKey } from "./time";
@@ -13,7 +14,8 @@ import { HABIT_COLORS, PARTS_OF_DAY, STAGES, type AdminState, type Task } from "
 export const MCP_INSTRUCTIONS = `Aravind's personal routine tracker: recurring habits (scheduled on weekdays, checked off daily) and one-off tasks that move todo → doing → done.
 Start with get_today to see what's due and to learn habit/task ids. Use get_stats for streaks and history (it also lists every habit, including ones not due today).
 Days are YYYY-MM-DD in the owner's timezone (see "timezone" in get_today). Task remindAt is an ISO 8601 datetime with an offset; habit remindAt is local HH:MM.
-To email the team: list_team for ids, then send_team_message without confirm to get a preview. Show the owner that preview and only call it again with confirm: true and the same requestId once they agree.`;
+To email the team: list_team for ids, then send_team_message without confirm to get a preview. Show the owner that preview and only call it again with confirm: true and the same requestId once they agree.
+Interview prep ("HQ"): get_prep_plan for today's lessons, get_prep_lesson to teach one, get_prep_questions to quiz the owner and rate_prep_question to save how each answer went.`;
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
 
@@ -97,6 +99,8 @@ const taskFields = {
 };
 
 export function registerRoutineTools(server: McpServer) {
+  registerPrepTools(server, { run, ok, fail });
+
   server.registerTool(
     "get_today",
     {

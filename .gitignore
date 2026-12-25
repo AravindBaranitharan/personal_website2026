@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 !.env.example
 brag-output/work/
+
+# interview prep content lives in the database, not in this public repo
+/content/hq/

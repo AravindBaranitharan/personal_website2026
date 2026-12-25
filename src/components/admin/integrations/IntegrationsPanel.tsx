@@ -346,7 +346,8 @@ function ClaudeCard({ info, configured }: { info: IntegrationsInfo | null; confi
     <Card title="Claude connector (MCP)" accent="violet" status={<Status on={configured} onLabel="ready" />}>
       <p className="adm-int-copy">
         Let Claude read today&apos;s routine, add and move tasks, log habits and pull stats. Tools: <code>get_today</code>, <code>add_task</code>, <code>update_task</code>,{" "}
-        <code>complete_task</code>, <code>log_habit</code>, <code>add_habit</code>, <code>get_stats</code>, <code>delete_task</code>, <code>delete_habit</code>, <code>list_team</code>, <code>send_team_message</code>.
+        <code>complete_task</code>, <code>log_habit</code>, <code>add_habit</code>, <code>get_stats</code>, <code>delete_task</code>, <code>delete_habit</code>, <code>list_team</code>, <code>send_team_message</code>. Interview prep: <code>get_prep_plan</code>, <code>get_prep_lesson</code>, <code>update_prep_lesson</code>, <code>get_prep_questions</code>,{" "}
+        <code>rate_prep_question</code>, <code>set_prep_plan</code>, <code>save_prep_topic</code>, <code>save_prep_lesson</code>.
       </p>
       {mcp?.token && mcp.command ? (
         <div className="adm-int-fields">

@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { PrepState } from "@/lib/admin/prep-plan";
 import type { AdminState, TeamData } from "@/lib/admin/types";
 import { api } from "./api";
 import { HabitsView } from "./HabitsView";
+import { HqView } from "./hq/HqView";
 import { AdminReminderPing } from "./integrations/AdminReminderPing";
 import { QuickAdd } from "./QuickAdd";
 import { RecordView } from "./RecordView";
@@ -12,20 +14,21 @@ import { TasksView } from "./TasksView";
 import { TeamView } from "./TeamView";
 import { TodayView } from "./TodayView";
 
-export type View = "today" | "tasks" | "habits" | "record" | "team" | "settings";
+export type View = "today" | "tasks" | "habits" | "record" | "hq" | "team" | "settings";
 
 const VIEWS: { id: View; label: string; key: string; icon: string }[] = [
   { id: "today", label: "Today", key: "1", icon: "◐" },
   { id: "tasks", label: "Tasks", key: "2", icon: "▤" },
   { id: "habits", label: "Habits", key: "3", icon: "↻" },
   { id: "record", label: "Record", key: "4", icon: "▦" },
-  { id: "team", label: "Team", key: "5", icon: "✉" },
-  { id: "settings", label: "Settings", key: "6", icon: "⚙" },
+  { id: "hq", label: "HQ", key: "5", icon: "⚑" },
+  { id: "team", label: "Team", key: "6", icon: "✉" },
+  { id: "settings", label: "Settings", key: "7", icon: "⚙" },
 ];
 
 // The current view lives in the URL hash, so the back button moves between sections.
 function readHash(): View {
-  const h = window.location.hash.slice(1);
+  const h = window.location.hash.slice(1).split("/")[0]; // HQ has pages of its own: #hq/<topic>
   return VIEWS.some((v) => v.id === h) ? (h as View) : "today";
 }
 function subscribeHash(cb: () => void) {
@@ -49,6 +52,7 @@ export type Mutate = (opts: {
 export function AdminApp() {
   const [state, setState] = useState<AdminState | null>(null);
   const [team, setTeam] = useState<TeamData | null>(null);
+  const [prep, setPrep] = useState<PrepState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const view = useSyncExternalStore(subscribeHash, readHash, () => "today" as View);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -56,7 +60,7 @@ export function AdminApp() {
   const reminded = useRef(new Set<string>());
 
   const setView = useCallback((v: View) => {
-    if (v === readHash()) return;
+    if (v === readHash() && !window.location.hash.includes("/")) return;
     history.pushState(null, "", v === "today" ? window.location.pathname : `#${v}`);
     window.dispatchEvent(new Event("adm:view"));
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -98,6 +102,11 @@ export function AdminApp() {
   }, [pushToast]);
   useEffect(loadTeam, [loadTeam]);
 
+  // Opening HQ or Today refetches it, so progress made through Claude or on another device shows up.
+  useEffect(() => {
+    if (view === "hq" || view === "today") api.prep().then(setPrep, () => pushToast({ text: "Couldn't load your interview prep.", tone: "error" }));
+  }, [view, pushToast]);
+
   // The team and email account changed: keep the "email connected" status in step too.
   const onTeam = useCallback(
     (t: TeamData) => {
@@ -120,7 +129,7 @@ export function AdminApp() {
     };
   }, [refresh]);
 
-  // Keyboard: 1–6 switch views, n or / focuses quick add.
+  // Keyboard: 1–7 switch views, n or / focuses quick add.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
@@ -203,10 +212,11 @@ export function AdminApp() {
           <>
             {view === "today" || view === "tasks" || view === "habits" ? <QuickAdd state={state} mutate={mutate} /> : null}
             <div className="adm-view" key={view}>
-              {view === "today" && <TodayView state={state} mutate={mutate} setView={setView} team={team} />}
+              {view === "today" && <TodayView state={state} mutate={mutate} setView={setView} team={team} prep={prep} />}
               {view === "tasks" && <TasksView state={state} mutate={mutate} />}
               {view === "habits" && <HabitsView state={state} mutate={mutate} />}
               {view === "record" && <RecordView state={state} />}
+              {view === "hq" && <HqView prep={prep} onPrep={setPrep} toast={pushToast} />}
               {view === "team" && <TeamView team={team} onTeam={onTeam} toast={pushToast} timezone={state.timezone} />}
               {view === "settings" && <SettingsView state={state} onLogout={logout} team={team} onTeam={onTeam} toast={pushToast} />}
             </div>

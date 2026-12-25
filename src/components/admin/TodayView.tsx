@@ -3,7 +3,9 @@
 import { useState, type CSSProperties } from "react";
 import type { AdminState, Habit, PartOfDay, TeamData } from "@/lib/admin/types";
 import type { Mutate, View } from "./AdminApp";
+import type { PrepState } from "@/lib/admin/prep-plan";
 import { api, type HabitDraft } from "./api";
+import { PrepCard } from "./hq/HqView";
 import { TaskRow } from "./TaskRow";
 import { Avatar, Burst, COLOR_VAR, dayIn, Dots, Empty, Ring, Streak } from "./ui";
 
@@ -51,7 +53,7 @@ export function setHabitStatus(s: AdminState, id: number, status: "done" | "skip
   };
 }
 
-export function TodayView({ state, mutate, setView, team }: { state: AdminState; mutate: Mutate; setView: (v: View) => void; team: TeamData | null }) {
+export function TodayView({ state, mutate, setView, team, prep }: { state: AdminState; mutate: Mutate; setView: (v: View) => void; team: TeamData | null; prep: PrepState | null }) {
   const todays = state.habits.filter((h) => !h.archived && h.dueToday);
   const pending = todays.filter((h) => !h.todayStatus);
   const finished = todays.filter((h) => h.todayStatus);
@@ -126,6 +128,8 @@ export function TodayView({ state, mutate, setView, team }: { state: AdminState;
         </Ring>
         {perfect ? <div className="adm-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</div> : null}
       </section>
+
+      <PrepCard prep={prep} />
 
       <section className="adm-section" aria-labelledby="adm-routine-h">
         <header className="adm-section__head">
