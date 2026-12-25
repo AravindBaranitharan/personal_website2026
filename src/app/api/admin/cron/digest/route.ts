@@ -1,9 +1,9 @@
 import { loadState } from "@/lib/admin/data";
+import { getAdminMailer } from "@/lib/admin/email-account";
 import { renderDigest } from "@/lib/admin/digest";
 import { jsonError, serverError } from "@/lib/admin/http";
 import { isCronOrAdmin } from "@/lib/admin/integrations";
 import { getSql } from "@/lib/db";
-import { getMailer } from "@/lib/mailer";
 
 /**
  * Morning digest email. Called by the `admin-digest` Vercel schedule (vercel.json) with
@@ -27,8 +27,8 @@ async function handle(request: Request) {
     // The session cookie is SameSite=Lax, so a cross-site link could GET this route: only POST sends for the owner.
     if (who === "admin" && request.method !== "POST") return jsonError(405, "Use POST to send the digest.");
 
-    const mailer = getMailer();
-    if (!mailer) return jsonError(503, "Email isn't configured (set SMTP_USER/SMTP_PASS or EMAIL/EMAIL_PASS), so the digest wasn't sent.");
+    const mailer = await getAdminMailer(sql);
+    if (!mailer) return jsonError(503, "Connect your email account in Settings first, so the digest wasn't sent.");
     const info = await mailer.transporter.sendMail({ ...mailer.mailOptions, subject, html, text });
     return Response.json({ success: true, sent: true, by: who, subject, messageId: info.messageId ?? null }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {

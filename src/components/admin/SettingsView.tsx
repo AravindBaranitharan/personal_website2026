@@ -1,11 +1,13 @@
 "use client";
 
-import type { AdminState } from "@/lib/admin/types";
+import type { AdminState, TeamData } from "@/lib/admin/types";
+import type { Toast } from "./AdminApp";
+import { EmailAccountCard } from "./EmailAccountCard";
 import { IntegrationsPanel } from "./integrations/IntegrationsPanel";
 
 const SHORTCUTS: [string, string][] = [
   ["N or /", "Quick add"],
-  ["1 – 5", "Switch section"],
+  ["1 – 6", "Switch section"],
   ["Esc", "Close a dialog"],
 ];
 
@@ -17,12 +19,16 @@ const SYNTAX: [string, string][] = [
   ["every [weekday|weekend] [morning|evening] … at 7am", "creates a habit"],
 ];
 
-export function SettingsView({ state, onLogout }: { state: AdminState; onLogout: () => void }) {
+type Props = { state: AdminState; onLogout: () => void; team: TeamData | null; onTeam: (t: TeamData) => void; toast: (t: Omit<Toast, "id">) => void };
+
+export function SettingsView({ state, onLogout, team, onTeam, toast }: Props) {
   return (
     <div className="adm-settings">
       <header className="adm-section__head">
         <h1 className="adm-page-title">Settings</h1>
       </header>
+
+      <EmailAccountCard team={team} onTeam={onTeam} toast={toast} />
 
       <section className="adm-section adm-card" aria-labelledby="adm-int-title">
         <IntegrationsPanel integrations={state.integrations} />

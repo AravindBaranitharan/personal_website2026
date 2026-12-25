@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import type { AdminState, Habit, PartOfDay } from "@/lib/admin/types";
+import type { AdminState, Habit, PartOfDay, TeamData } from "@/lib/admin/types";
 import type { Mutate, View } from "./AdminApp";
-import { api } from "./api";
+import { api, type HabitDraft } from "./api";
 import { TaskRow } from "./TaskRow";
-import { Burst, COLOR_VAR, dayIn, Dots, Empty, Ring, Streak } from "./ui";
+import { Avatar, Burst, COLOR_VAR, dayIn, Dots, Empty, Ring, Streak } from "./ui";
 
 const PARTS: { id: PartOfDay; label: string; hint: string }[] = [
   { id: "morning", label: "Morning", hint: "before noon" },
@@ -51,7 +51,7 @@ export function setHabitStatus(s: AdminState, id: number, status: "done" | "skip
   };
 }
 
-export function TodayView({ state, mutate, setView }: { state: AdminState; mutate: Mutate; setView: (v: View) => void }) {
+export function TodayView({ state, mutate, setView, team }: { state: AdminState; mutate: Mutate; setView: (v: View) => void; team: TeamData | null }) {
   const todays = state.habits.filter((h) => !h.archived && h.dueToday);
   const pending = todays.filter((h) => !h.todayStatus);
   const finished = todays.filter((h) => h.todayStatus);
@@ -135,7 +135,11 @@ export function TodayView({ state, mutate, setView }: { state: AdminState; mutat
           </button>
         </header>
         {todays.length === 0 ? (
-          <Empty title="No habits yet.">Type “every morning drink water at 7am” above to add your first one.</Empty>
+          state.habits.some((h) => !h.archived) ? (
+            <Empty title="Nothing scheduled today.">Enjoy the rest.</Empty>
+          ) : (
+            <StarterHabits mutate={mutate} />
+          )
         ) : pending.length === 0 ? (
           <Empty title="All checked off. 🎉">Tap one below if you need to undo it.</Empty>
         ) : (
@@ -217,13 +221,121 @@ export function TodayView({ state, mutate, setView }: { state: AdminState; mutat
           </>
         )}
         {doneToday.length ? (
-          <p className="adm-muted adm-small">
+          <p className="adm-muted adm-small adm-finished">
             ✓ Finished today: {doneToday.slice(0, 3).map((t) => t.title).join(", ")}
             {doneToday.length > 3 ? ` and ${doneToday.length - 3} more` : ""}
           </p>
         ) : null}
       </section>
+
+      <TeamCard team={team} open={() => setView("team")} />
+      <WeekCard state={state} open={() => setView("record")} />
     </div>
+  );
+}
+
+const STARTERS: HabitDraft[] = [
+  { title: "Drink a glass of water", emoji: "💧", color: "sky", partOfDay: "morning", remindAt: "07:00" },
+  { title: "Plan the day", emoji: "🎯", color: "pink", partOfDay: "morning", remindAt: "09:00", days: [1, 2, 3, 4, 5] },
+  { title: "Walk for 20 minutes", emoji: "🚶", color: "mint", partOfDay: "evening", remindAt: "18:30" },
+  { title: "Read ten pages", emoji: "📚", color: "violet", partOfDay: "evening", remindAt: "21:30" },
+  { title: "Sleep before midnight", emoji: "😴", color: "amber", partOfDay: "evening", remindAt: "23:00" },
+];
+
+/** One-tap habits for an empty routine. */
+function StarterHabits({ mutate }: { mutate: Mutate }) {
+  const [busy, setBusy] = useState(false);
+  const add = async (h: HabitDraft) => {
+    setBusy(true);
+    await mutate({ run: () => api.createHabit(h), toast: { text: `New habit: ${h.title}`, tone: "win" } });
+    setBusy(false);
+  };
+  return (
+    <div className="adm-starters">
+      <p className="adm-muted">Tap one to start your routine. You can change it any time.</p>
+      <ul>
+        {STARTERS.map((h) => (
+          <li key={h.title}>
+            <button disabled={busy} onClick={() => add(h)}>
+              <span aria-hidden="true">{h.emoji}</span>
+              <b>{h.title}</b>
+              <small>
+                {h.days ? "weekdays" : "every day"} at {h.remindAt}
+              </small>
+              <i aria-hidden="true">+</i>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function TeamCard({ team, open }: { team: TeamData | null; open: () => void }) {
+  const last = team?.messages[0];
+  return (
+    <section className="adm-section adm-card" aria-labelledby="adm-team-h">
+      <header className="adm-section__head">
+        <h2 id="adm-team-h">Team</h2>
+        <button className="adm-link" onClick={open}>
+          Open team →
+        </button>
+      </header>
+      {team && team.members.length ? (
+        <>
+          <div className="adm-avatars">
+            {team.members.slice(0, 10).map((m) => (
+              <span key={m.id} title={m.name}>
+                <Avatar name={m.name} />
+              </span>
+            ))}
+            {team.members.length > 10 ? <span className="adm-muted">+{team.members.length - 10}</span> : null}
+          </div>
+          <p className="adm-muted adm-small">{last ? `Last message: “${last.subject}”` : "You haven't sent a message yet."}</p>
+        </>
+      ) : (
+        <p className="adm-muted">Add your team, then email one person or everyone from your own address.</p>
+      )}
+      <button className="adm-btn adm-btn--pink" onClick={open}>
+        {team?.members.length ? "Write a message" : "Set up your team"}
+      </button>
+    </section>
+  );
+}
+
+/** Tasks finished in the last 7 days, grouped by their first tag (GitHub imports are tagged with the project). */
+function WeekCard({ state, open }: { state: AdminState; open: () => void }) {
+  const counts = new Map<string, number>();
+  for (const t of state.tasks) {
+    if (t.stage !== "done") continue;
+    const tag = t.tags.find((x) => x !== "github") ?? "other";
+    counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+  const rows = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return (
+    <section className="adm-section adm-card" aria-labelledby="adm-week-h">
+      <header className="adm-section__head">
+        <h2 id="adm-week-h">Finished in the last 7 days</h2>
+        <button className="adm-link" onClick={open}>
+          Open record →
+        </button>
+      </header>
+      {rows.length ? (
+        <ul className="adm-week">
+          {rows.map(([tag, n]) => (
+            <li key={tag}>
+              <span>{tag}</span>
+              <span className="adm-week__bar" aria-hidden="true">
+                <i style={{ width: `${(n / rows[0][1]) * 100}%` }} />
+              </span>
+              <b>{n}</b>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="adm-muted">Finish a task and it shows up here.</p>
+      )}
+    </section>
   );
 }
 

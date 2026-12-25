@@ -65,3 +65,9 @@ export type AdminState = {
   };
   integrations: { email: boolean; push: boolean; calendar: boolean; mcp: boolean };
 };
+
+export type TeamMember = { id: number; name: string; email: string; role: string | null };
+export type TeamRecipient = { name: string; email: string; status: "pending" | "sent" | "failed" };
+export type TeamMessage = { id: number; subject: string; body: string; critical: boolean; recipients: TeamRecipient[]; createdAt: string };
+export type EmailStatus = { configured: boolean; source: "app" | "env" | null; address: string | null; fromName: string | null };
+export type TeamData = { members: TeamMember[]; messages: TeamMessage[]; email: EmailStatus };

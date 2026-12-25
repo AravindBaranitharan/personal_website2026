@@ -64,6 +64,23 @@ export function Streak({ n, best }: { n: number; best?: number }) {
   );
 }
 
+/** Initials in a circle, coloured by name so people are easy to tell apart. */
+export function Avatar({ name }: { name: string }) {
+  const colors = Object.values(COLOR_VAR);
+  const hash = [...name].reduce((a, ch) => a + ch.codePointAt(0)!, 0);
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => [...w][0] ?? "")
+    .join("")
+    .toUpperCase();
+  return (
+    <span className="adm-avatar" aria-hidden="true" style={{ "--c": colors[hash % colors.length] } as CSSProperties}>
+      {initials}
+    </span>
+  );
+}
+
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="adm-empty">

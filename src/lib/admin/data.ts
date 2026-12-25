@@ -2,6 +2,7 @@
 // already checked the session (see auth.ts); none of them read the request.
 import type { z } from "zod";
 import { getSql } from "@/lib/db";
+import { emailStatus } from "./email-account";
 import type { habitInput, habitPatch, taskInput, taskPatch } from "./schemas";
 import { addDays, dayKey, dayRange, TIMEZONE, weekday } from "./time";
 import type { AdminState, Habit, HabitColor, HeatDay, PartOfDay, Stage, Task } from "./types";
@@ -136,10 +137,10 @@ function toHabit(row: HabitRow, logs: Map<string, "done" | "skipped">, today: st
   };
 }
 
-export function integrationsStatus(): AdminState["integrations"] {
+export async function integrationsStatus(sql: Sql): Promise<AdminState["integrations"]> {
   const env = process.env;
   return {
-    email: Boolean((env.SMTP_USER || env.EMAIL) && (env.SMTP_PASS || env.EMAIL_PASS)),
+    email: (await emailStatus(sql)).configured,
     push: Boolean(env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY),
     // hasApiToken() refuses tokens shorter than 24 characters, so a short one counts as not configured.
     calendar: (env.ADMIN_API_TOKEN?.length ?? 0) >= 24,
@@ -151,7 +152,7 @@ export async function loadState(sql: Sql, now = new Date()): Promise<AdminState>
   const today = dayKey(now);
   const from = addDays(today, -(HEAT_DAYS - 1));
 
-  const [habitRows, logRows, taskRows, doneRows] = (await Promise.all([
+  const [habitRows, logRows, taskRows, doneRows, integrations] = (await Promise.all([
     sql`select ${HABIT_COLUMNS(sql)} from admin_habits order by archived, sort, id`,
     sql`select habit_id, day::text as day, status from admin_habit_logs where day >= ${from}::date`,
     sql`select ${TASK_COLUMNS(sql)} from admin_tasks
@@ -161,7 +162,8 @@ export async function loadState(sql: Sql, now = new Date()): Promise<AdminState>
     sql`select (completed_at at time zone ${TIMEZONE})::date::text as day, count(*)::int as n
         from admin_tasks where stage = 'done' and completed_at >= (${from}::date - 1)
         group by 1`,
-  ])) as unknown as [HabitRow[], LogRow[], TaskRow[], { day: string; n: number }[]];
+    integrationsStatus(sql),
+  ])) as unknown as [HabitRow[], LogRow[], TaskRow[], { day: string; n: number }[], AdminState["integrations"]];
 
   const logsByHabit = new Map<number, Map<string, "done" | "skipped">>();
   for (const l of logRows) {
@@ -215,7 +217,7 @@ export async function loadState(sql: Sql, now = new Date()): Promise<AdminState>
       perfectDays: heat.filter(perfect).length,
       currentPerfectStreak,
     },
-    integrations: integrationsStatus(),
+    integrations,
   };
 }
 
