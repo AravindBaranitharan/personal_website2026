@@ -1,5 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./admin.css";
+
+// The admin app uses Inter; the public site keeps its own display font.
+const inter = localFont({
+  src: [{ path: "../fonts/Inter-Variable.woff2", weight: "100 900", style: "normal" }],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: { default: "routine", template: "%s · routine" },
@@ -20,5 +28,5 @@ export const viewport: Viewport = {
 
 /** The admin app (admin.aravindbaranitharan.in): dark, single owner, no public site chrome. */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
-  return <div className="adm">{children}</div>;
+  return <div className={`adm ${inter.variable}`}>{children}</div>;
 }

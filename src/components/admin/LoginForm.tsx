@@ -38,7 +38,7 @@ export function LoginForm() {
         className="adm-input adm-input--lg"
         type="password"
         autoComplete="current-password"
-        placeholder="password"
+        placeholder="Password"
         autoFocus
         value={password}
         onChange={(e) => setPassword(e.target.value)}
@@ -46,7 +46,7 @@ export function LoginForm() {
         aria-describedby={error ? "adm-login-error" : undefined}
       />
       <button className="adm-btn adm-btn--pink adm-btn--lg" type="submit" disabled={busy || !password}>
-        {busy ? "checking…" : "let me in →"}
+        {busy ? "checking…" : "Log in"}
       </button>
       <p id="adm-login-error" className="adm-error" role="alert">
         {error}

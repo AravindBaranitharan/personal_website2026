@@ -29,13 +29,11 @@ export function TasksView({ state, mutate }: { state: AdminState; mutate: Mutate
   return (
     <div className="adm-board-wrap">
       <header className="adm-section__head">
-        <h1 className="adm-page-title">
-          tasks<em>.</em>
-        </h1>
+        <h1 className="adm-page-title">Tasks</h1>
         {tags.length ? (
           <div className="adm-filters" role="group" aria-label="Filter by tag">
             <button className="adm-chip adm-chip--btn" aria-pressed={!filter} onClick={() => setFilter(null)}>
-              all
+              All
             </button>
             {tags.map((t) => (
               <button key={t} className="adm-chip adm-chip--btn" aria-pressed={filter === t} onClick={() => setFilter(filter === t ? null : t)}>

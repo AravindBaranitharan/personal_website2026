@@ -21,14 +21,10 @@ export function SettingsView({ state, onLogout }: { state: AdminState; onLogout:
   return (
     <div className="adm-settings">
       <header className="adm-section__head">
-        <h1 className="adm-page-title">
-          settings<em>.</em>
-        </h1>
+        <h1 className="adm-page-title">Settings</h1>
       </header>
 
-      <section className="adm-section adm-card" aria-labelledby="adm-int-h">
-        <h2 id="adm-int-h">Reminders &amp; connectors</h2>
-        <p className="adm-muted adm-small">Push notifications, the morning email, your calendar and Claude (MCP).</p>
+      <section className="adm-section adm-card" aria-labelledby="adm-int-title">
         <IntegrationsPanel integrations={state.integrations} />
       </section>
 
@@ -62,7 +58,7 @@ export function SettingsView({ state, onLogout }: { state: AdminState; onLogout:
             Days roll over at midnight in <b>{state.timezone}</b>.
           </p>
           <button className="adm-btn adm-btn--ghost" onClick={onLogout}>
-            sign out
+            Sign out
           </button>
         </section>
       </div>
