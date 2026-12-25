@@ -400,7 +400,7 @@ export function IntegrationsPanel({ integrations }: { integrations: AdminState["
       <header className="adm-int-head">
         <div>
           <h2 id="adm-int-title" className="adm-int-title">
-            Connections<span>.</span>
+            Connections
           </h2>
           <p className="adm-int-sub">Reminders, the morning digest, your calendar and Claude.</p>
         </div>

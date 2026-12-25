@@ -16,10 +16,10 @@ const PARTS: { id: PartOfDay; label: string; hint: string }[] = [
 
 function greeting(timeZone: string) {
   const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(new Date()));
-  if (h < 5) return "still up";
-  if (h < 12) return "good morning";
-  if (h < 17) return "good afternoon";
-  return "good evening";
+  if (h < 5) return "Still up";
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
 }
 
 function currentPart(timeZone: string): PartOfDay {
@@ -90,11 +90,11 @@ export function TodayView({ state, mutate, setView }: { state: AdminState; mutat
           <h1 className="adm-hero__title">
             {perfect ? (
               <>
-                perfect <em>day.</em>
+                Perfect <em>day</em>
               </>
             ) : (
               <>
-                {greeting(state.timezone)}, <em>aravind.</em>
+                {greeting(state.timezone)}, <em>Aravind</em>
               </>
             )}
           </h1>
@@ -131,7 +131,7 @@ export function TodayView({ state, mutate, setView }: { state: AdminState; mutat
         <header className="adm-section__head">
           <h2 id="adm-routine-h">Routine</h2>
           <button className="adm-link" onClick={() => setView("habits")}>
-            manage habits →
+            Manage habits →
           </button>
         </header>
         {todays.length === 0 ? (
@@ -188,7 +188,7 @@ export function TodayView({ state, mutate, setView }: { state: AdminState; mutat
         <header className="adm-section__head">
           <h2 id="adm-deck-h">On deck</h2>
           <button className="adm-link" onClick={() => setView("tasks")}>
-            board →
+            Open board →
           </button>
         </header>
         {onDeck.length + upNext.length === 0 ? (
@@ -218,7 +218,8 @@ export function TodayView({ state, mutate, setView }: { state: AdminState; mutat
         )}
         {doneToday.length ? (
           <p className="adm-muted adm-small">
-            ✓ Finished today: {doneToday.map((t) => t.title).join(", ")}
+            ✓ Finished today: {doneToday.slice(0, 3).map((t) => t.title).join(", ")}
+            {doneToday.length > 3 ? ` and ${doneToday.length - 3} more` : ""}
           </p>
         ) : null}
       </section>
@@ -257,7 +258,7 @@ function HabitCard({ habit, onDone, onSkip }: { habit: Habit; onDone: () => void
         {leaving ? <Burst color={color} /> : null}
       </button>
       <button className="adm-habit__skip" onClick={onSkip} title="Skip today without breaking the streak">
-        skip
+        Skip
       </button>
     </li>
   );

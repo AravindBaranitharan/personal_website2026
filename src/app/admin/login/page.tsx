@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/components/admin/LoginForm";
 
-export const metadata: Metadata = { title: "sign in" };
+export const metadata: Metadata = { title: "Sign in" };
 
 export default function LoginPage() {
   return (
@@ -12,9 +12,7 @@ export default function LoginPage() {
           ai<span>.</span>
         </p>
         <h1 className="adm-login__title">
-          your routine,
-          <br />
-          <em>kept.</em>
+          Your routine, <em>kept.</em>
         </h1>
         <p className="adm-muted">Private. One owner. Enter the password to continue.</p>
         <LoginForm />

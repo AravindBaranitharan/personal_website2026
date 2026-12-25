@@ -142,7 +142,7 @@ export function TaskEditor({ task, state, mutate, onClose }: { task: Task; state
         </label>
         <footer className="adm-form__foot">
           <button type="button" className="adm-btn adm-btn--danger" onClick={remove}>
-            delete
+            Delete
           </button>
           <button type="submit" className="adm-btn adm-btn--pink" disabled={busy || !title.trim()}>
             {busy ? "saving…" : "save"}

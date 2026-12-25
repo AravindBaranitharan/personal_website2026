@@ -77,7 +77,7 @@ export function QuickAdd({ state, mutate }: { state: AdminState; mutate: Mutate 
         </kbd>
       )}
       <button className="adm-btn adm-btn--pink" type="submit" disabled={busy || !text.trim()}>
-        {busy ? "…" : "add"}
+        {busy ? "…" : "Add"}
       </button>
     </form>
   );

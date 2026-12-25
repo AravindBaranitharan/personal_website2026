@@ -18,11 +18,9 @@ export function HabitsView({ state, mutate }: { state: AdminState; mutate: Mutat
   return (
     <div>
       <header className="adm-section__head">
-        <h1 className="adm-page-title">
-          habits<em>.</em>
-        </h1>
+        <h1 className="adm-page-title">Habits</h1>
         <button className="adm-btn adm-btn--pink" onClick={() => setEditing("new")}>
-          + new habit
+          + New habit
         </button>
       </header>
 
@@ -159,13 +157,13 @@ function HabitEditor({ habit, mutate, onClose }: { habit: Habit | null; mutate: 
           </div>
           <div className="adm-presets">
             <button type="button" className="adm-link" onClick={() => setDays([0, 1, 2, 3, 4, 5, 6])}>
-              every day
+              Every day
             </button>
             <button type="button" className="adm-link" onClick={() => setDays([1, 2, 3, 4, 5])}>
-              weekdays
+              Weekdays
             </button>
             <button type="button" className="adm-link" onClick={() => setDays([0, 6])}>
-              weekends
+              Weekends
             </button>
           </div>
         </div>
@@ -196,7 +194,7 @@ function HabitEditor({ habit, mutate, onClose }: { habit: Habit | null; mutate: 
                 {habit.archived ? "restore" : "archive"}
               </button>
               <button type="button" className="adm-btn adm-btn--danger" onClick={remove}>
-                delete
+                Delete
               </button>
             </span>
           ) : (

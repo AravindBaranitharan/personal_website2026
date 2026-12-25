@@ -71,9 +71,7 @@ export function RecordView({ state }: { state: AdminState }) {
   return (
     <div className="adm-record">
       <header className="adm-section__head">
-        <h1 className="adm-page-title">
-          record<em>.</em>
-        </h1>
+        <h1 className="adm-page-title">Record</h1>
       </header>
 
       <div className="adm-tiles">
@@ -194,7 +192,7 @@ export function RecordView({ state }: { state: AdminState }) {
         )}
         {groups.length > 5 ? (
           <button className="adm-btn adm-btn--ghost adm-log__more" onClick={() => setAllLog((v) => !v)}>
-            {allLog ? "show less" : `show all ${groups.length} days`}
+            {allLog ? "Show less" : `Show all ${groups.length} days`}
           </button>
         ) : null}
       </section>

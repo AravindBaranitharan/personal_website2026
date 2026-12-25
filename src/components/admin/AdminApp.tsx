@@ -167,7 +167,7 @@ export function AdminApp() {
           ))}
         </nav>
         <button className="adm-btn adm-btn--ghost adm-top__out" onClick={logout}>
-          sign out
+          Sign out
         </button>
       </header>
 
@@ -178,7 +178,7 @@ export function AdminApp() {
             <p className="adm-empty__title">Couldn&apos;t load.</p>
             <p className="adm-muted">{error}</p>
             <button className="adm-btn" onClick={refresh}>
-              try again
+              Try again
             </button>
           </div>
         ) : null}
@@ -208,7 +208,7 @@ export function AdminApp() {
                   setToasts((ts) => ts.filter((x) => x.id !== t.id));
                 }}
               >
-                undo
+                Undo
               </button>
             ) : null}
           </div>
