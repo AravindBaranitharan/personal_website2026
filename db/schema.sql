@@ -138,3 +138,41 @@ create table if not exists admin_team_messages (
 );
 
 create index if not exists admin_team_messages_created_idx on admin_team_messages (created_at desc);
+
+-- ─── Admin: interview prep (HQ) ──────────────────────────────────────────────────────────────────
+
+create table if not exists admin_prep_topics (
+  id         bigint generated always as identity primary key,
+  slug       text        not null unique check (slug ~ '^[a-z0-9-]{1,60}$'),
+  position   integer     not null default 100,
+  title      text        not null,
+  tagline    text        not null default '',
+  emoji      text        not null default '📘',
+  color      text        not null default 'pink',
+  why        text        not null default '',
+  created_at timestamptz not null default now()
+);
+
+-- One lesson per level. body holds the explanation, flow chart, code, parameters and questions (prep-schemas.ts).
+create table if not exists admin_prep_lessons (
+  id         bigint generated always as identity primary key,
+  topic_id   bigint      not null references admin_prep_topics (id) on delete cascade,
+  level      text        not null check (level in ('basic', 'core', 'advanced', 'expert')),
+  title      text        not null,
+  minutes    integer     not null default 30,
+  body       jsonb       not null,
+  done_on    date,
+  notes      text        not null default '',
+  updated_at timestamptz not null default now(),
+  unique (topic_id, level)
+);
+
+-- Spaced repetition: one row per interview question once it has been rated.
+create table if not exists admin_prep_reviews (
+  lesson_id   bigint      not null references admin_prep_lessons (id) on delete cascade,
+  question    smallint    not null,
+  box         smallint    not null default 0,
+  due_on      date        not null,
+  reviewed_at timestamptz not null default now(),
+  primary key (lesson_id, question)
+);

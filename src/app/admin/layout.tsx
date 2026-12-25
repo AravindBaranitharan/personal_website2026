@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./admin.css";
+import "./hq.css";
 
 // The admin app uses Inter; the public site keeps its own display font.
 const inter = localFont({

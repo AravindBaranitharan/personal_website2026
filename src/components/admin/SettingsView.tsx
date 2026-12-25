@@ -7,7 +7,7 @@ import { IntegrationsPanel } from "./integrations/IntegrationsPanel";
 
 const SHORTCUTS: [string, string][] = [
   ["N or /", "Quick add"],
-  ["1 – 6", "Switch section"],
+  ["1 – 7", "Switch section"],
   ["Esc", "Close a dialog"],
 ];
 
