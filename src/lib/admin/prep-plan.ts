@@ -1,4 +1,7 @@
 // Interview prep (HQ): shared types and the day plan. No server imports, so the client can use it too.
+
+/** The section's name, in the owner's words. "HQ" is only its name in the code. */
+export const PREP_TITLE = ["Thothaalum parava illa,", "muyarchi panradha niruthidaadha.", "Unakkaana naal varum,", "annikku un kadhaiye vera!"];
 import { addDays } from "./time";
 
 export const PREP_LEVELS = ["basic", "core", "advanced", "expert"] as const;

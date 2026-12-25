@@ -1,10 +1,10 @@
-import { guard, jsonError, parseBody, serverError } from "@/lib/admin/http";
+import { guardPrep, jsonError, parseBody, serverError } from "@/lib/admin/http";
 import { loadCards, loadPrep, reviewCard } from "@/lib/admin/prep";
 import { prepReviewInput } from "@/lib/admin/prep-schemas";
 
 /** Interview questions: ?mode=due (spaced repetition) or ?mode=mock (random mix). */
 export async function GET(request: Request) {
-  const g = await guard();
+  const g = await guardPrep();
   if ("error" in g) return g.error;
   const mode = new URL(request.url).searchParams.get("mode") === "mock" ? "mock" : "due";
   try {
@@ -15,7 +15,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const g = await guard();
+  const g = await guardPrep();
   if ("error" in g) return g.error;
   const body = await parseBody(request, prepReviewInput);
   if ("error" in body) return body.error;

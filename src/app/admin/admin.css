@@ -147,6 +147,11 @@ textarea.adm-input { height: auto; padding: 10px 14px; resize: vertical; }
 .adm-tab:hover { color: var(--adm-text); }
 .adm-tab[aria-current="page"] { background: var(--adm-text); color: #0b0b0b; }
 .adm-tab__icon { font-size: 14px; opacity: 0.8; }
+.adm-tab__label { white-space: nowrap; }
+/* The prep section's name is a whole sentence: shown in full when the bar has room, else its first words. */
+.adm-tab__label--full { display: none; }
+@media (max-width: 960px) { .adm-tab__label--short span { display: none; } }
+@media (min-width: 1680px) { .adm-tab__label--full { display: inline; } .adm-tab__label--short { display: none; } }
 .adm-badge {
   display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
   background: var(--adm-pink); color: #0b0b0b; font-size: 11px; font-weight: 800;
@@ -162,10 +167,12 @@ textarea.adm-input { height: auto; padding: 10px 14px; resize: vertical; }
     background: rgba(20, 20, 20, 0.86); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
     box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.8);
   }
-  .adm-tab { flex: 1; flex-direction: column; gap: 2px; height: 52px; padding: 0; border-radius: 16px; font-size: 11px; justify-content: center; }
+  .adm-tab { flex: 1 1 auto; flex-direction: column; gap: 2px; height: 52px; padding: 0; border-radius: 16px; font-size: 11px; justify-content: center; }
   .adm-tab__icon { font-size: 18px; }
   .adm-tab .adm-badge { position: absolute; top: 4px; right: calc(50% - 22px); }
 }
+@media (min-width: 761px) and (max-width: 960px) { .adm-tab { padding: 0 9px; } .adm-tab__icon { display: none; } .adm-top { gap: 10px; } }
+@media (max-width: 389px) { .adm-tab { font-size: 10px; letter-spacing: -0.02em; } }
 
 .adm-main { padding-top: 20px; }
 .adm-view { animation: adm-in 360ms var(--adm-spring) both; }

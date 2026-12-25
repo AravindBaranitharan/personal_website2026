@@ -1,10 +1,16 @@
 import { cookies } from "next/headers";
-import { ADMIN_COOKIE, safeEqual, sessionSecret, verifySession } from "./token";
+import { ADMIN_COOKIE, PREP_COOKIE, safeEqual, sessionSecret, verifySession } from "./token";
 
 /** Full session check for route handlers and server code. Proxy only does an optimistic redirect; this is the real gate. */
 export async function isAdmin(): Promise<boolean> {
   const jar = await cookies();
   return verifySession(jar.get(ADMIN_COOKIE)?.value, sessionSecret());
+}
+
+/** True when the prep section's PIN was entered in this browser within the last 12 hours. */
+export async function isPrepUnlocked(): Promise<boolean> {
+  const jar = await cookies();
+  return verifySession(jar.get(PREP_COOKIE)?.value, sessionSecret(), Date.now(), "prep");
 }
 
 /**

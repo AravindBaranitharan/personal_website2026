@@ -4,6 +4,12 @@
 export const ADMIN_COOKIE = "ar_admin";
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
+/** Proof that the prep section's PIN was entered. Only counts alongside a signed-in ADMIN_COOKIE. */
+export const PREP_COOKIE = "ar_prep";
+export const PREP_TTL_SECONDS = 60 * 60 * 12;
+
+type Subject = "owner" | "prep";
+
 const encoder = new TextEncoder();
 
 function b64url(bytes: ArrayBuffer | Uint8Array): string {
@@ -31,14 +37,14 @@ async function hmacKey(secret: string) {
   return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
 
-export async function signSession(secret: string, now = Date.now()): Promise<string> {
-  const payload = b64url(encoder.encode(JSON.stringify({ sub: "owner", exp: Math.floor(now / 1000) + SESSION_TTL_SECONDS })));
+export async function signSession(secret: string, now = Date.now(), sub: Subject = "owner"): Promise<string> {
+  const payload = b64url(encoder.encode(JSON.stringify({ sub, exp: Math.floor(now / 1000) + (sub === "prep" ? PREP_TTL_SECONDS : SESSION_TTL_SECONDS) })));
   const sig = await crypto.subtle.sign("HMAC", await hmacKey(secret), encoder.encode(payload));
   return `${payload}.${b64url(sig)}`;
 }
 
 /** True when the token carries a valid signature and hasn't expired. */
-export async function verifySession(token: string | undefined, secret: string | null, now = Date.now()): Promise<boolean> {
+export async function verifySession(token: string | undefined, secret: string | null, now = Date.now(), sub: Subject = "owner"): Promise<boolean> {
   if (!token || !secret) return false;
   const [payload, sig] = token.split(".");
   if (!payload || !sig) return false;
@@ -46,7 +52,7 @@ export async function verifySession(token: string | undefined, secret: string | 
     const ok = await crypto.subtle.verify("HMAC", await hmacKey(secret), fromB64url(sig) as BufferSource, encoder.encode(payload));
     if (!ok) return false;
     const data = JSON.parse(new TextDecoder().decode(fromB64url(payload))) as { sub?: string; exp?: number };
-    return data.sub === "owner" && typeof data.exp === "number" && data.exp * 1000 > now;
+    return data.sub === sub && typeof data.exp === "number" && data.exp * 1000 > now;
   } catch {
     return false;
   }

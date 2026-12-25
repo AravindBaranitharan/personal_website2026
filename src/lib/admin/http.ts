@@ -1,6 +1,6 @@
 import type { ZodType } from "zod";
 import { getSql } from "@/lib/db";
-import { isAdmin, unauthorized } from "./auth";
+import { isAdmin, isPrepUnlocked, unauthorized } from "./auth";
 import type { Sql } from "./data";
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -15,6 +15,13 @@ export async function guard(): Promise<{ sql: Sql } | { error: Response }> {
   const sql = getSql();
   if (!sql) return { error: jsonError(503, "DATABASE_URL isn't set, so there's nowhere to keep your routine yet.") };
   return { sql };
+}
+
+/** Like guard(), for the prep section: it also needs the PIN. 423 tells the app to show the PIN screen. */
+export async function guardPrep(): Promise<{ sql: Sql } | { error: Response }> {
+  const g = await guard();
+  if ("error" in g || (await isPrepUnlocked())) return g;
+  return { error: jsonError(423, "Enter your PIN to open this section.") };
 }
 
 /** Reads and validates a JSON body against a zod schema. */

@@ -5,6 +5,8 @@ import { HABIT_COLORS } from "./types";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-31").refine((d) => !Number.isNaN(Date.parse(`${d}T12:00:00Z`)) && addDays(d, 0) === d, "That date doesn't exist");
 
+export const prepPinInput = z.object({ pin: z.string().regex(/^\d{6}$/, "The PIN is 6 digits.") });
+
 export const prepSettingsInput = z.object({
   pace: z.union([z.literal(1), z.literal(2), z.literal(4)]).optional(),
   interviewOn: day.nullable().optional(),
