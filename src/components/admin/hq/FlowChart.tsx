@@ -2,75 +2,8 @@
 
 import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Flow } from "@/lib/admin/prep-plan";
+import { layoutFlow } from "./flow-layout";
 import { Rich } from "./rich";
-
-type Pt = { x: number; y: number };
-type Curve = { d: string; mid: Pt };
-
-const bez = (a: Pt, b: Pt, c: Pt, d: Pt): Curve => ({
-  d: `M${a.x} ${a.y} C${b.x} ${b.y} ${c.x} ${c.y} ${d.x} ${d.y}`,
-  mid: { x: (a.x + 3 * b.x + 3 * c.x + d.x) / 8, y: (a.y + 3 * b.y + 3 * c.y + d.y) / 8 },
-});
-
-const PAD = 34; // room for loops that arc around the outside
-
-/** Places the grid and draws the arrows. Left to right when there's room, top to bottom on narrow screens. */
-function layout(flow: Flow, width: number) {
-  const cols = [...new Set(flow.nodes.map((n) => n.col))].sort((a, b) => a - b);
-  const rows = [...new Set(flow.nodes.map((n) => n.row))].sort((a, b) => a - b);
-  const wide = width / cols.length >= 176;
-  // "main" runs along the flow, "cross" across it.
-  const cellMain = wide ? width / cols.length : 128;
-  const cellCross = wide ? 132 : (width - PAD * 2) / rows.length;
-  const w = wide ? Math.min(184, cellMain - 72) : Math.min(210, cellCross - 12);
-  const h = wide ? 76 : 74;
-  const half = { main: (wide ? w : h) / 2, cross: (wide ? h : w) / 2 };
-  const pos = new Map(
-    flow.nodes.map((n) => {
-      const main = (cols.indexOf(n.col) + 0.5) * cellMain;
-      const cross = (rows.indexOf(n.row) + 0.5) * cellCross + PAD;
-      return [n.id, { main, cross, col: cols.indexOf(n.col), row: rows.indexOf(n.row) }];
-    }),
-  );
-  const pt = (main: number, cross: number): Pt => (wide ? { x: main, y: cross } : { x: cross, y: main });
-  const taken = new Set([...pos.values()].map((p) => `${p.col},${p.row}`));
-  const both = new Set(flow.edges.map((e) => `${e.from}>${e.to}`));
-
-  const edges = flow.edges.map((e) => {
-    const a = pos.get(e.from)!;
-    const b = pos.get(e.to)!;
-    const dir = Math.sign(b.col - a.col);
-    let curve: Curve;
-    const between = Array.from({ length: Math.max(0, Math.abs(b.col - a.col) - 1) }, (_, i) => Math.min(a.col, b.col) + 1 + i).some((c) => taken.has(`${c},${a.row}`));
-    if (a.row === b.row && (between || dir < 0)) {
-      // Loop or skip: arc around the outside, over the first row and under the others.
-      const side = a.row === 0 ? -1 : 1;
-      const from = a.cross + side * half.cross;
-      const out = from + side * (PAD + 6);
-      const shift = dir * half.main * 0.35;
-      curve = bez(pt(a.main + shift, from), pt(a.main + shift, out), pt(b.main - shift, out), pt(b.main - shift, from));
-    } else if (dir === 0) {
-      const side = Math.sign(b.cross - a.cross);
-      const lane = both.has(`${e.to}>${e.from}`) ? side * 14 : 0;
-      const s = a.cross + side * half.cross;
-      const t = b.cross - side * half.cross;
-      curve = bez(pt(a.main + lane, s), pt(a.main + lane, (s + t) / 2), pt(b.main + lane, (s + t) / 2), pt(b.main + lane, t));
-    } else if (dir > 0) {
-      const s = a.main + half.main;
-      const t = b.main - half.main;
-      const m = (s + t) / 2;
-      curve = bez(pt(s, a.cross), pt(m, a.cross), pt(m, b.cross), pt(t, b.cross));
-    } else {
-      // Back to an earlier column on another row: leave from the near side, arrive from above or below.
-      const side = Math.sign(a.cross - b.cross);
-      curve = bez(pt(a.main - half.main, a.cross), pt(b.main, a.cross), pt(b.main, a.cross), pt(b.main, b.cross + side * half.cross));
-    }
-    return { ...e, key: `${e.from}>${e.to}`, ...curve };
-  });
-  const main = cols.length * cellMain;
-  const cross = rows.length * cellCross + PAD * 2;
-  return { wide, w, h, gap: wide ? cellMain - w : 999, height: wide ? cross : main, nodes: flow.nodes.map((n) => ({ ...n, ...pt(pos.get(n.id)!.main, pos.get(n.id)!.cross) })), edges };
-}
 
 const STEP_MS = 4200;
 
@@ -109,11 +42,23 @@ export function FlowChart({ flow }: { flow: Flow }) {
     return () => clearTimeout(t);
   }, [playing, step, last]);
 
-  const l = useMemo(() => (width ? layout(flow, width) : null), [flow, width]);
+  const l = useMemo(() => (width ? layoutFlow(flow, width) : null), [flow, width]);
   const at = flow.steps[step]?.at ?? [];
   const order = new Map(at.map((id, i) => [id, i]));
   const seen = new Set(flow.steps.slice(0, step).flatMap((s) => s.at));
   const status = (id: string) => (order.has(id) ? "on" : seen.has(id) ? "seen" : undefined);
+
+  // When the chart is wider than the screen, pan to whatever is lit.
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !l || l.width <= el.clientWidth) return;
+    const lit = l.nodes.filter((n) => flow.steps[step].at.some((a) => a === n.id || a.endsWith(`>${n.id}`)));
+    if (!lit.length) return;
+    const mid = (Math.min(...lit.map((n) => n.x)) + Math.max(...lit.map((n) => n.x))) / 2;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: mid - el.clientWidth / 2, behavior: still ? "auto" : "smooth" });
+  }, [step, l, flow]);
+
   const go = (n: number) => {
     setPlaying(false);
     setStep(Math.max(0, Math.min(last, n)));
@@ -121,10 +66,10 @@ export function FlowChart({ flow }: { flow: Flow }) {
 
   return (
     <figure className="hq-flow">
-      <div className="hq-flow__stage" ref={box} style={{ height: l?.height ?? 320 }}>
+      <div className="hq-flow__stage" ref={box} tabIndex={l && l.width > width + 1 ? 0 : undefined}>
         {l ? (
-          <>
-            <svg width={width} height={l.height} aria-hidden="true">
+          <div className="hq-flow__canvas" style={{ width: l.width, height: l.height }}>
+            <svg width={l.width} height={l.height} aria-hidden="true">
               <defs>
                 {["off", "on"].map((k) => (
                   <marker key={k} id={`hq-arrow-${k}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -155,12 +100,12 @@ export function FlowChart({ flow }: { flow: Flow }) {
             ))}
             {l.edges.map((e) =>
               e.label ? (
-                <span key={e.key} className="hq-edge__label" data-s={status(e.key)} style={{ left: e.mid.x, top: e.mid.y, maxWidth: Math.max(58, Math.min(120, l.gap - 6)) }}>
+                <span key={e.key} className="hq-edge__label" data-s={status(e.key)} style={{ left: e.spot[0], top: e.spot[1], width: e.size?.w }}>
                   {e.label}
                 </span>
               ) : null,
             )}
-          </>
+          </div>
         ) : null}
       </div>
       <figcaption className="hq-flow__bar">
