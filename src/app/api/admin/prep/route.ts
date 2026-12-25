@@ -1,9 +1,9 @@
-import { guard, parseBody, serverError } from "@/lib/admin/http";
+import { guardPrep, parseBody, serverError } from "@/lib/admin/http";
 import { loadPrep, saveSettings } from "@/lib/admin/prep";
 import { prepSettingsInput } from "@/lib/admin/prep-schemas";
 
 export async function GET() {
-  const g = await guard();
+  const g = await guardPrep();
   if ("error" in g) return g.error;
   try {
     return Response.json({ success: true, prep: await loadPrep(g.sql) });
@@ -14,7 +14,7 @@ export async function GET() {
 
 /** Changes the pace or the interview date. */
 export async function PATCH(request: Request) {
-  const g = await guard();
+  const g = await guardPrep();
   if ("error" in g) return g.error;
   const body = await parseBody(request, prepSettingsInput);
   if ("error" in body) return body.error;

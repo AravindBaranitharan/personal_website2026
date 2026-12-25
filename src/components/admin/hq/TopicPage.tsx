@@ -27,7 +27,7 @@ export function TopicPage({ slug, level, prep, onPrep, toast }: Props) {
 
   const back = (
     <button className="adm-link" onClick={() => goHq()}>
-      ← Headquarters
+      ← All topics
     </button>
   );
   if (error)

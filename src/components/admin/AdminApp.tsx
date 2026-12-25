@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { PrepState } from "@/lib/admin/prep-plan";
+import { PREP_TITLE, type PrepState } from "@/lib/admin/prep-plan";
 import type { AdminState, TeamData } from "@/lib/admin/types";
-import { api } from "./api";
+import { api, ApiError } from "./api";
 import { HabitsView } from "./HabitsView";
 import { HqView } from "./hq/HqView";
 import { AdminReminderPing } from "./integrations/AdminReminderPing";
@@ -16,12 +16,12 @@ import { TodayView } from "./TodayView";
 
 export type View = "today" | "tasks" | "habits" | "record" | "hq" | "team" | "settings";
 
-const VIEWS: { id: View; label: string; key: string; icon: string }[] = [
+const VIEWS: { id: View; label: string; short?: string; key: string; icon: string }[] = [
   { id: "today", label: "Today", key: "1", icon: "◐" },
   { id: "tasks", label: "Tasks", key: "2", icon: "▤" },
   { id: "habits", label: "Habits", key: "3", icon: "↻" },
   { id: "record", label: "Record", key: "4", icon: "▦" },
-  { id: "hq", label: "HQ", key: "5", icon: "⚑" },
+  { id: "hq", label: PREP_TITLE.join(" "), short: PREP_TITLE[0].replace(",", ""), key: "5", icon: "🔥" },
   { id: "team", label: "Team", key: "6", icon: "✉" },
   { id: "settings", label: "Settings", key: "7", icon: "⚙" },
 ];
@@ -53,6 +53,7 @@ export function AdminApp() {
   const [state, setState] = useState<AdminState | null>(null);
   const [team, setTeam] = useState<TeamData | null>(null);
   const [prep, setPrep] = useState<PrepState | null>(null);
+  const [prepLocked, setPrepLocked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const view = useSyncExternalStore(subscribeHash, readHash, () => "today" as View);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -102,10 +103,28 @@ export function AdminApp() {
   }, [pushToast]);
   useEffect(loadTeam, [loadTeam]);
 
+  const onPrep = useCallback((p: PrepState) => {
+    setPrep(p);
+    setPrepLocked(false);
+  }, []);
+
   // Opening HQ or Today refetches it, so progress made through Claude or on another device shows up.
   useEffect(() => {
-    if (view === "hq" || view === "today") api.prep().then(setPrep, () => pushToast({ text: "Couldn't load your interview prep.", tone: "error" }));
-  }, [view, pushToast]);
+    if (view !== "hq" && view !== "today") return;
+    api.prep().then(onPrep, (err) => {
+      if (!(err instanceof ApiError && err.status === 423)) pushToast({ text: "Couldn't load your interview prep.", tone: "error" });
+    });
+  }, [view, onPrep, pushToast]);
+
+  // Any prep request can find the section locked (the PIN lasts 12 hours).
+  useEffect(() => {
+    const onLocked = () => {
+      setPrep(null);
+      setPrepLocked(true);
+    };
+    window.addEventListener("adm:prep-locked", onLocked);
+    return () => window.removeEventListener("adm:prep-locked", onLocked);
+  }, []);
 
   // The team and email account changed: keep the "email connected" status in step too.
   const onTeam = useCallback(
@@ -135,7 +154,10 @@ export function AdminApp() {
       const el = e.target as HTMLElement;
       if (el.closest("input, textarea, select, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
       const v = VIEWS.find((x) => x.key === e.key);
-      if (v) return setView(v.id);
+      if (v) {
+        e.preventDefault(); // or the digit lands in the PIN box that opens
+        return setView(v.id);
+      }
       if (e.key === "n" || e.key === "/") {
         e.preventDefault();
         document.getElementById("adm-quick")?.focus();
@@ -182,11 +204,21 @@ export function AdminApp() {
         </button>
         <nav className="adm-tabs" aria-label="Sections">
           {VIEWS.map((v) => (
-            <button key={v.id} className="adm-tab" aria-current={view === v.id ? "page" : undefined} onClick={() => setView(v.id)}>
+            <button key={v.id} className="adm-tab" aria-label={v.short ? v.label : undefined} title={v.short ? v.label : undefined} aria-current={view === v.id ? "page" : undefined} onClick={() => setView(v.id)}>
               <span className="adm-tab__icon" aria-hidden="true">
                 {v.icon}
               </span>
-              <span className="adm-tab__label">{v.label}</span>
+              {v.short ? (
+                <>
+                  <span className="adm-tab__label adm-tab__label--full">{v.label}</span>
+                  <span className="adm-tab__label adm-tab__label--short" aria-hidden="true">
+                    {v.short.split(" ")[0]}
+                    <span> {v.short.split(" ").slice(1).join(" ")}</span>
+                  </span>
+                </>
+              ) : (
+                <span className="adm-tab__label">{v.label}</span>
+              )}
               {v.id === "today" && dueCount > 0 ? <span className="adm-badge">{dueCount}</span> : null}
               {v.id === "tasks" && openCount > 0 ? <span className="adm-badge adm-badge--quiet">{openCount}</span> : null}
             </button>
@@ -212,11 +244,11 @@ export function AdminApp() {
           <>
             {view === "today" || view === "tasks" || view === "habits" ? <QuickAdd state={state} mutate={mutate} /> : null}
             <div className="adm-view" key={view}>
-              {view === "today" && <TodayView state={state} mutate={mutate} setView={setView} team={team} prep={prep} />}
+              {view === "today" && <TodayView state={state} mutate={mutate} setView={setView} team={team} prep={prep} prepLocked={prepLocked} />}
               {view === "tasks" && <TasksView state={state} mutate={mutate} />}
               {view === "habits" && <HabitsView state={state} mutate={mutate} />}
               {view === "record" && <RecordView state={state} />}
-              {view === "hq" && <HqView prep={prep} onPrep={setPrep} toast={pushToast} />}
+              {view === "hq" && <HqView prep={prep} locked={prepLocked} onPrep={onPrep} toast={pushToast} />}
               {view === "team" && <TeamView team={team} onTeam={onTeam} toast={pushToast} timezone={state.timezone} />}
               {view === "settings" && <SettingsView state={state} onLogout={logout} team={team} onTeam={onTeam} toast={pushToast} />}
             </div>

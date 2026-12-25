@@ -53,7 +53,7 @@ export function setHabitStatus(s: AdminState, id: number, status: "done" | "skip
   };
 }
 
-export function TodayView({ state, mutate, setView, team, prep }: { state: AdminState; mutate: Mutate; setView: (v: View) => void; team: TeamData | null; prep: PrepState | null }) {
+export function TodayView({ state, mutate, setView, team, prep, prepLocked }: { state: AdminState; mutate: Mutate; setView: (v: View) => void; team: TeamData | null; prep: PrepState | null; prepLocked: boolean }) {
   const todays = state.habits.filter((h) => !h.archived && h.dueToday);
   const pending = todays.filter((h) => !h.todayStatus);
   const finished = todays.filter((h) => h.todayStatus);
@@ -129,7 +129,7 @@ export function TodayView({ state, mutate, setView, team, prep }: { state: Admin
         {perfect ? <div className="adm-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</div> : null}
       </section>
 
-      <PrepCard prep={prep} />
+      <PrepCard prep={prep} locked={prepLocked} />
 
       <section className="adm-section" aria-labelledby="adm-routine-h">
         <header className="adm-section__head">

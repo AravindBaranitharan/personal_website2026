@@ -1,10 +1,10 @@
-import { guard, jsonError, parseBody, parseId, serverError } from "@/lib/admin/http";
+import { guardPrep, jsonError, parseBody, parseId, serverError } from "@/lib/admin/http";
 import { loadPrep, updateLesson } from "@/lib/admin/prep";
 import { prepLessonPatch } from "@/lib/admin/prep-schemas";
 
 /** Marks a lesson done or not done, or saves its notes. */
 export async function PATCH(request: Request, ctx: RouteContext<"/api/admin/prep/lessons/[id]">) {
-  const g = await guard();
+  const g = await guardPrep();
   if ("error" in g) return g.error;
   const id = parseId((await ctx.params).id);
   if (!id) return jsonError(400, "Bad id.");

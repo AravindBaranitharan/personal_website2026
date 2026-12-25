@@ -23,6 +23,7 @@ async function call<T>(path: string, init?: RequestInit & { json?: unknown }): P
   if (res.status === 401) {
     window.location.href = window.location.pathname.startsWith("/admin") ? "/admin/login" : "/login";
   }
+  if (res.status === 423) window.dispatchEvent(new Event("adm:prep-locked"));
   if (!res.ok || data.success === false) throw new ApiError(data.message ?? "Something went wrong.", res.status);
   return data;
 }
@@ -59,6 +60,8 @@ export const api = {
   saveEmailAccount: (a: EmailAccountDraft) => call<WithTeam>("/api/admin/email-account", { method: "POST", json: a }).then((r) => r.team),
   deleteEmailAccount: () => call<WithTeam>("/api/admin/email-account", { method: "DELETE" }).then((r) => r.team),
   prep: () => call<{ prep: PrepState }>("/api/admin/prep").then((r) => r.prep),
+  unlockPrep: (pin: string) => call<{ prep: PrepState }>("/api/admin/prep/lock", { method: "POST", json: { pin } }).then((r) => r.prep),
+  lockPrep: () => call<object>("/api/admin/prep/lock", { method: "DELETE" }),
   savePrepPlan: (p: Partial<PrepSettings>) => call<{ prep: PrepState }>("/api/admin/prep", { method: "PATCH", json: p }).then((r) => r.prep),
   prepTopic: (slug: string) => call<{ topic: PrepTopic }>(`/api/admin/prep/topics/${encodeURIComponent(slug)}`).then((r) => r.topic),
   updatePrepLesson: (id: number, p: { done?: boolean; notes?: string }) =>

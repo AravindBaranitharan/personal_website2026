@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { buildPlan, daysBetween, LEVEL_LABEL, type PrepLessonMeta, type PrepSettings, type PrepState, type PrepTopicMeta } from "@/lib/admin/prep-plan";
+import { buildPlan, daysBetween, LEVEL_LABEL, PREP_TITLE, type PrepLessonMeta, type PrepSettings, type PrepState, type PrepTopicMeta } from "@/lib/admin/prep-plan";
 import type { Toast } from "../AdminApp";
 import { api } from "../api";
 import { COLOR_VAR } from "../ui";
 import { Drill } from "./Drill";
+import { Gate, PinLock } from "./PinLock";
 import { TopicPage } from "./TopicPage";
 
 export type HqProps = { prep: PrepState; onPrep: (p: PrepState) => void; toast: (t: Omit<Toast, "id">) => void };
@@ -29,9 +30,28 @@ export function goHq(path = "") {
   window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
 }
 
-export function HqView({ prep, onPrep, toast }: { prep: PrepState | null } & Omit<HqProps, "prep">) {
-  const path = useSyncExternalStore(subscribe, subPath, () => "");
+export function HqView({ prep, locked, ...rest }: { prep: PrepState | null; locked: boolean } & Omit<HqProps, "prep">) {
+  const [opening, setOpening] = useState(false);
+  if (locked)
+    return (
+      <PinLock
+        onOpen={(p) => {
+          setOpening(true);
+          rest.onPrep(p);
+        }}
+      />
+    );
   if (!prep) return <p className="adm-muted">Loading…</p>;
+  return (
+    <div className="hq-world" data-opening={opening ? "" : undefined}>
+      <Pages prep={prep} {...rest} />
+      {opening ? <Gate onDone={() => setOpening(false)} /> : null}
+    </div>
+  );
+}
+
+function Pages({ prep, onPrep, toast }: HqProps) {
+  const path = useSyncExternalStore(subscribe, subPath, () => "");
   const [slug, level] = path.split("/");
   if (slug === "drill" || slug === "mock") return <Drill key={slug} mode={slug === "mock" ? "mock" : "due"} onPrep={onPrep} toast={toast} />;
   if (slug) return <TopicPage key={slug} slug={slug} level={level} prep={prep} onPrep={onPrep} toast={toast} />;
@@ -55,17 +75,16 @@ function Home({ prep, onPrep, toast }: HqProps) {
     }
   };
 
+  const lock = () =>
+    api.lockPrep().then(
+      () => window.dispatchEvent(new Event("adm:prep-locked")),
+      () => toast({ text: "Couldn't lock it. Try again.", tone: "error" }),
+    );
+
   return (
     <div className="hq">
       <section className="hq-hero">
-        <h1 className="hq-quote" aria-label="Thothaalum parava illa, muyarchi panradha niruthidaadha. Unakkaana naal varum, annikku un kadhaiye vera!">
-          {["Thothaalum parava illa,", "muyarchi panradha niruthidaadha.", "Unakkaana naal varum,", "annikku un kadhaiye vera!"].map((line, i) => (
-            <span key={line} aria-hidden="true" style={{ animationDelay: `${i * 260}ms` }}>
-              {line}
-              {i === 3 ? <i className="hq-fire">🔥</i> : null}
-            </span>
-          ))}
-        </h1>
+        <Title />
         <div className="hq-hero__side">
           <p className="hq-day">
             Day <b>{studyDays + (today ? 1 : 0)}</b>
@@ -79,6 +98,9 @@ function Home({ prep, onPrep, toast }: HqProps) {
             {prep.streak ? ` · ${prep.streak} day streak` : ""}
             {finish && done < lessons.length ? ` · done by ${shortDay(finish)}` : ""}
           </p>
+          <button className="adm-btn hq-lockbtn" onClick={lock}>
+            🔒 Lock
+          </button>
         </div>
       </section>
 
@@ -114,6 +136,19 @@ function Home({ prep, onPrep, toast }: HqProps) {
         <TopicMap prep={prep} currentId={today?.lessonIds.find((id) => !where.get(id)!.l.doneOn)} />
       </section>
     </div>
+  );
+}
+
+export function Title() {
+  return (
+    <h1 className="hq-quote" aria-label={PREP_TITLE.join(" ")}>
+      {PREP_TITLE.map((line, i) => (
+        <span key={line} aria-hidden="true" style={{ animationDelay: `${i * 260}ms` }}>
+          {line}
+          {i === 3 ? <i className="hq-fire">🔥</i> : null}
+        </span>
+      ))}
+    </h1>
   );
 }
 
@@ -245,7 +280,20 @@ function TopicMap({ prep, currentId }: { prep: PrepState; currentId?: number }) 
 }
 
 /** The day's lessons on the Today page. */
-export function PrepCard({ prep }: { prep: PrepState | null }) {
+export function PrepCard({ prep, locked }: { prep: PrepState | null; locked: boolean }) {
+  if (locked)
+    return (
+      <button className="hq-strip" onClick={() => goHq()}>
+        <span className="hq-strip__icon" aria-hidden="true">
+          🔒
+        </span>
+        <span className="hq-strip__text">
+          <b>{PREP_TITLE.join(" ")} 🔥</b>
+          <small>Locked. Enter your PIN to study.</small>
+        </span>
+        <span className="hq-strip__go">Enter PIN →</span>
+      </button>
+    );
   if (!prep?.topics.length) return null;
   const plan = buildPlan(prep.topics, prep.settings, prep.today);
   const ids = plan[0]?.day === prep.today ? plan[0].lessonIds : [];
@@ -263,7 +311,7 @@ export function PrepCard({ prep }: { prep: PrepState | null }) {
           {prep.dueCards ? ` · ${prep.dueCards} questions due` : ""}
         </small>
       </span>
-      <span className="hq-strip__go">{next ? "Study now →" : "Open HQ →"}</span>
+      <span className="hq-strip__go">{next ? "Study now →" : "Open →"}</span>
     </button>
   );
 }
