@@ -105,3 +105,36 @@ create table if not exists admin_reminder_log (
   sent_at  timestamptz not null default now(),
   primary key (habit_id, day)
 );
+
+-- ─── Admin: team messages ────────────────────────────────────────────────────────────────────────
+
+-- App settings kept in the database. "email_account" holds the SMTP login; its password is encrypted (secret-box.ts).
+create table if not exists admin_settings (
+  key        text        primary key,
+  value      jsonb       not null,
+  updated_at timestamptz not null default now()
+);
+
+-- People the owner can message from the admin app.
+create table if not exists admin_team_members (
+  id         bigint generated always as identity primary key,
+  name       text        not null check (char_length(name) between 1 and 80),
+  email      text        not null check (char_length(email) between 3 and 254),
+  role       text        check (role is null or char_length(role) <= 80),
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists admin_team_members_email_idx on admin_team_members (lower(email));
+
+-- Every message sent, with the outcome per person. request_id stops a double click or retry sending twice.
+create table if not exists admin_team_messages (
+  id         bigint generated always as identity primary key,
+  request_id uuid        not null unique,
+  subject    text        not null,
+  body       text        not null,
+  critical   boolean     not null default false,
+  recipients jsonb       not null, -- [{ name, email, status: pending | sent | failed }]
+  created_at timestamptz not null default now()
+);
+
+create index if not exists admin_team_messages_created_idx on admin_team_messages (created_at desc);

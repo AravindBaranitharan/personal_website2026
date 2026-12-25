@@ -3,14 +3,17 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { getSql } from "@/lib/db";
-import { createHabit, createTask, loadState, logHabit, updateTask } from "./data";
-import { habitInput, taskInput, taskPatch } from "./schemas";
+import { createHabit, createTask, deleteHabit, deleteTask, loadState, logHabit, updateTask } from "./data";
+import { emailStatus } from "./email-account";
+import { habitInput, taskInput, taskPatch, teamMessageInput } from "./schemas";
+import { listMembers, sendTeamMessage } from "./team";
 import { addDays, clockKey, dayKey } from "./time";
 import { HABIT_COLORS, PARTS_OF_DAY, STAGES, type AdminState, type Task } from "./types";
 
 export const MCP_INSTRUCTIONS = `Aravind's personal routine tracker: recurring habits (scheduled on weekdays, checked off daily) and one-off tasks that move todo → doing → done.
 Start with get_today to see what's due and to learn habit/task ids. Use get_stats for streaks and history (it also lists every habit, including ones not due today).
-Days are YYYY-MM-DD in the owner's timezone (see "timezone" in get_today). Task remindAt is an ISO 8601 datetime with an offset; habit remindAt is local HH:MM.`;
+Days are YYYY-MM-DD in the owner's timezone (see "timezone" in get_today). Task remindAt is an ISO 8601 datetime with an offset; habit remindAt is local HH:MM.
+To email the team: list_team for ids, then send_team_message without confirm to get a preview. Show the owner that preview and only call it again with confirm: true and the same requestId once they agree.`;
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
 
@@ -241,6 +244,80 @@ export function registerRoutineTools(server: McpServer) {
           })),
           history,
         });
+      }),
+  );
+
+  for (const [name, label, remove] of [
+    ["delete_task", "task", deleteTask],
+    ["delete_habit", "habit", deleteHabit],
+  ] as const) {
+    server.registerTool(
+      name,
+      {
+        title: `Delete a ${label}`,
+        description: `Permanently delete a ${label}${label === "habit" ? " and its whole history" : ""}. This can't be undone, so check with the owner first.`,
+        inputSchema: z.object({ id: z.number().int().positive().describe(`The ${label}'s id`) }),
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+      },
+      ({ id }) => run(async () => ((await remove(db(), id)) ? ok({ deleted: { kind: label, id } }) : fail(`No ${label} with id ${id}.`))),
+    );
+  }
+
+  server.registerTool(
+    "list_team",
+    {
+      title: "Team list",
+      description: "People the owner can email from the tracker, with their ids and roles, and whether the owner's email account is connected.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    () =>
+      run(async () => {
+        const sql = db();
+        const [members, email] = await Promise.all([listMembers(sql), emailStatus(sql)]);
+        return ok({ emailConnected: email.configured, sendsFrom: email.address, members });
+      }),
+  );
+
+  server.registerTool(
+    "send_team_message",
+    {
+      title: "Email the team",
+      description:
+        "Email one person, several, or the whole team from the owner's own account. Without confirm: true nothing is sent and you get a preview with a requestId. Show the preview to the owner, then call again with the same fields, that requestId and confirm: true. Repeating a requestId never sends twice.",
+      inputSchema: z.object({
+        to: z.union([z.literal("all"), z.array(z.number().int().positive()).min(1)]).describe('"all" or a list of member ids from list_team'),
+        subject: z.string().min(1).max(160),
+        body: z.string().min(1).max(8000).describe("Plain text. {name} becomes each person's first name."),
+        critical: z.boolean().optional().describe("Marks the email as critical and high priority"),
+        requestId: z.uuid().optional().describe("From the preview; required with confirm: true"),
+        confirm: z.boolean().optional().describe("true only after the owner approved the preview"),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+    },
+    ({ confirm, requestId, ...rest }) =>
+      run(async () => {
+        if (confirm && !requestId) return fail("Get a preview first (leave out confirm), then pass its requestId.");
+        const parsed = teamMessageInput.safeParse({ ...rest, requestId: requestId ?? crypto.randomUUID() });
+        if (!parsed.success) return fail(zodMessage(parsed.error));
+        const sql = db();
+        const { to, subject, body, critical } = parsed.data;
+        if (!confirm) {
+          const [members, email] = await Promise.all([listMembers(sql), emailStatus(sql)]);
+          const people = to === "all" ? members : members.filter((m) => to.includes(m.id));
+          if (!people.length) return fail("Nobody on the team matches that.");
+          return ok({
+            sent: false,
+            requestId: parsed.data.requestId,
+            preview: { from: email.address, to: people.map((p) => `${p.name} <${p.email}>`), subject, body, critical },
+            next: email.configured ? "Ask the owner, then call again with confirm: true and this requestId." : "The owner needs to connect an email account in the app first.",
+          });
+        }
+        const result = await sendTeamMessage(sql, parsed.data);
+        if (!result.ok) return fail(result.error);
+        const { recipients } = result.message;
+        const count = (s: string) => recipients.filter((r) => r.status === s).length;
+        return ok({ sent: count("sent"), failed: count("failed"), stillSending: count("pending"), alreadyRequested: result.duplicate, recipients });
       }),
   );
 }

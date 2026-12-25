@@ -23,7 +23,7 @@ export async function GET(request: Request) {
     return Response.json(
       {
         success: true,
-        status: { ...integrationsStatus(), cron: cronConfigured() },
+        status: { ...(await integrationsStatus(g.sql)), cron: cronConfigured() },
         timezone: TIMEZONE,
         origin,
         homePath: adminHomePath(origin),

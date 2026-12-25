@@ -1,8 +1,8 @@
 // Reminder dispatcher: finds habits whose reminder time has passed today without a check-off, and tasks
 // whose reminder moment has passed, then notifies by web push (or by email when no device is subscribed).
 // Each reminder is claimed in the database before it's sent, so overlapping runs never double-notify.
-import { getMailer } from "@/lib/mailer";
 import type { Sql } from "./data";
+import { getAdminMailer } from "./email-account";
 import { adminOrigin } from "./integrations";
 import { countSubscriptions, pushConfigured, sendPush, type PushResult } from "./push";
 import { clockKey, dayKey, TIMEZONE, weekday } from "./time";
@@ -91,7 +91,7 @@ export async function dispatchReminders(sql: Sql, now = new Date()): Promise<Dis
   if (!dueHabits.length && !dueTasks.length) return { ok: true, ...base, channel: "none", habits: 0, tasks: 0 };
 
   const subs = pushConfigured() ? await countSubscriptions(sql) : 0;
-  const mailer = emailFallbackEnabled() ? getMailer() : null;
+  const mailer = emailFallbackEnabled() ? await getAdminMailer(sql) : null;
   const channel = subs > 0 ? "push" : mailer ? "email" : "none";
   if (channel === "none") {
     return {

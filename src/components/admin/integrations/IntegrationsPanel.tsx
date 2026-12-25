@@ -279,7 +279,7 @@ function DigestCard({ info, emailOn }: { info: IntegrationsInfo | null; emailOn:
       )}
       {!emailOn && (
         <p className="adm-int-hint">
-          Set <code>EMAIL</code> and <code>EMAIL_PASS</code> (Gmail app password) or <code>SMTP_*</code> to send email.
+          Connect your email account above to turn this on.
         </p>
       )}
       <div className="adm-int-actions">
@@ -346,7 +346,7 @@ function ClaudeCard({ info, configured }: { info: IntegrationsInfo | null; confi
     <Card title="Claude connector (MCP)" accent="violet" status={<Status on={configured} onLabel="ready" />}>
       <p className="adm-int-copy">
         Let Claude read today&apos;s routine, add and move tasks, log habits and pull stats. Tools: <code>get_today</code>, <code>add_task</code>, <code>update_task</code>,{" "}
-        <code>complete_task</code>, <code>log_habit</code>, <code>add_habit</code>, <code>get_stats</code>.
+        <code>complete_task</code>, <code>log_habit</code>, <code>add_habit</code>, <code>get_stats</code>, <code>delete_task</code>, <code>delete_habit</code>, <code>list_team</code>, <code>send_team_message</code>.
       </p>
       {mcp?.token && mcp.command ? (
         <div className="adm-int-fields">

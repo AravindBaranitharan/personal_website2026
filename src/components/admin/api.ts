@@ -1,6 +1,6 @@
 "use client";
 
-import type { AdminState, Habit, Task } from "@/lib/admin/types";
+import type { AdminState, Habit, Task, TeamData, TeamMessage } from "@/lib/admin/types";
 
 export class ApiError extends Error {
   constructor(
@@ -31,6 +31,11 @@ type WithState = { state: AdminState };
 export type HabitDraft = Partial<Pick<Habit, "title" | "notes" | "emoji" | "color" | "days" | "partOfDay" | "remindAt" | "archived" | "sort">>;
 export type TaskDraft = Partial<Pick<Task, "title" | "notes" | "stage" | "priority" | "dueOn" | "remindAt" | "tags">>;
 
+type WithTeam = { team: TeamData };
+export type MemberDraft = { name: string; email: string; role?: string | null };
+export type MessageDraft = { requestId: string; to: "all" | number[]; subject: string; body: string; critical: boolean };
+export type EmailAccountDraft = { address: string; password: string; fromName?: string | null; host?: string | null; port?: 465 | 587 };
+
 export const api = {
   state: () => call<WithState>("/api/admin/state").then((r) => r.state),
   history: (days = 30) =>
@@ -45,6 +50,13 @@ export const api = {
   updateTask: (id: number, draft: TaskDraft) =>
     call<WithState>(`/api/admin/tasks/${id}`, { method: "PATCH", json: draft }).then((r) => r.state),
   deleteTask: (id: number) => call<WithState>(`/api/admin/tasks/${id}`, { method: "DELETE" }).then((r) => r.state),
+  team: () => call<WithTeam>("/api/admin/team").then((r) => r.team),
+  addMembers: (members: MemberDraft[]) => call<WithTeam>("/api/admin/team", { method: "POST", json: { members } }).then((r) => r.team),
+  updateMember: (id: number, m: MemberDraft) => call<WithTeam>(`/api/admin/team/${id}`, { method: "PATCH", json: m }).then((r) => r.team),
+  deleteMember: (id: number) => call<WithTeam>(`/api/admin/team/${id}`, { method: "DELETE" }).then((r) => r.team),
+  sendMessage: (m: MessageDraft) => call<WithTeam & { message: TeamMessage }>("/api/admin/team/send", { method: "POST", json: m }),
+  saveEmailAccount: (a: EmailAccountDraft) => call<WithTeam>("/api/admin/email-account", { method: "POST", json: a }).then((r) => r.team),
+  deleteEmailAccount: () => call<WithTeam>("/api/admin/email-account", { method: "DELETE" }).then((r) => r.team),
   logout: () => call<object>("/api/admin/logout", { method: "POST" }),
 };
 

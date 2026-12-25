@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { AdminState } from "@/lib/admin/types";
+import type { AdminState, TeamData } from "@/lib/admin/types";
 import { api } from "./api";
 import { HabitsView } from "./HabitsView";
 import { AdminReminderPing } from "./integrations/AdminReminderPing";
@@ -9,16 +9,18 @@ import { QuickAdd } from "./QuickAdd";
 import { RecordView } from "./RecordView";
 import { SettingsView } from "./SettingsView";
 import { TasksView } from "./TasksView";
+import { TeamView } from "./TeamView";
 import { TodayView } from "./TodayView";
 
-export type View = "today" | "tasks" | "habits" | "record" | "settings";
+export type View = "today" | "tasks" | "habits" | "record" | "team" | "settings";
 
 const VIEWS: { id: View; label: string; key: string; icon: string }[] = [
   { id: "today", label: "Today", key: "1", icon: "◐" },
   { id: "tasks", label: "Tasks", key: "2", icon: "▤" },
   { id: "habits", label: "Habits", key: "3", icon: "↻" },
   { id: "record", label: "Record", key: "4", icon: "▦" },
-  { id: "settings", label: "Settings", key: "5", icon: "⚙" },
+  { id: "team", label: "Team", key: "5", icon: "✉" },
+  { id: "settings", label: "Settings", key: "6", icon: "⚙" },
 ];
 
 // The current view lives in the URL hash, so the back button moves between sections.
@@ -46,6 +48,7 @@ export type Mutate = (opts: {
 
 export function AdminApp() {
   const [state, setState] = useState<AdminState | null>(null);
+  const [team, setTeam] = useState<TeamData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const view = useSyncExternalStore(subscribeHash, readHash, () => "today" as View);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -90,6 +93,20 @@ export function AdminApp() {
     [pushToast, refresh],
   );
 
+  const loadTeam = useCallback(() => {
+    api.team().then(setTeam, () => pushToast({ text: "Couldn't load your team.", tone: "error" }));
+  }, [pushToast]);
+  useEffect(loadTeam, [loadTeam]);
+
+  // The team and email account changed: keep the "email connected" status in step too.
+  const onTeam = useCallback(
+    (t: TeamData) => {
+      setTeam(t);
+      void refresh();
+    },
+    [refresh],
+  );
+
   // Initial load, refresh on focus and once a minute (catches the day rolling over).
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loading data from the API on mount (state is set after the await)
@@ -103,7 +120,7 @@ export function AdminApp() {
     };
   }, [refresh]);
 
-  // Keyboard: 1–5 switch views, n or / focuses quick add.
+  // Keyboard: 1–6 switch views, n or / focuses quick add.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
@@ -184,13 +201,14 @@ export function AdminApp() {
         ) : null}
         {state ? (
           <>
-            {view !== "settings" && view !== "record" ? <QuickAdd state={state} mutate={mutate} /> : null}
+            {view === "today" || view === "tasks" || view === "habits" ? <QuickAdd state={state} mutate={mutate} /> : null}
             <div className="adm-view" key={view}>
-              {view === "today" && <TodayView state={state} mutate={mutate} setView={setView} />}
+              {view === "today" && <TodayView state={state} mutate={mutate} setView={setView} team={team} />}
               {view === "tasks" && <TasksView state={state} mutate={mutate} />}
               {view === "habits" && <HabitsView state={state} mutate={mutate} />}
               {view === "record" && <RecordView state={state} />}
-              {view === "settings" && <SettingsView state={state} onLogout={logout} />}
+              {view === "team" && <TeamView team={team} onTeam={onTeam} toast={pushToast} timezone={state.timezone} />}
+              {view === "settings" && <SettingsView state={state} onLogout={logout} team={team} onTeam={onTeam} toast={pushToast} />}
             </div>
           </>
         ) : null}

@@ -18,9 +18,9 @@ export async function guard(): Promise<{ sql: Sql } | { error: Response }> {
 }
 
 /** Reads and validates a JSON body against a zod schema. */
-export async function parseBody<T>(request: Request, schema: ZodType<T>): Promise<{ data: T } | { error: Response }> {
+export async function parseBody<T>(request: Request, schema: ZodType<T>, maxBytes = MAX_BODY_BYTES): Promise<{ data: T } | { error: Response }> {
   const raw = await request.text();
-  if (raw.length > MAX_BODY_BYTES) return { error: jsonError(413, "That's too much to send at once.") };
+  if (raw.length > maxBytes) return { error: jsonError(413, "That's too much to send at once.") };
   let body: unknown;
   try {
     body = raw ? JSON.parse(raw) : {};
