@@ -4,11 +4,11 @@
 @font-face { font-family: "Fragment Mono"; src: url("../../src/app/fonts/FragmentMono-Regular.woff2") format("woff2"); font-weight: 400; }
 
 :root {
-  --paper: #ffffff; --band: #f6f6f6; --surface: #ffffff; --sunk: #ebebeb; --line: #ebebeb;
-  --ink: #0b0b0b; --plum: #0b0b0b; --ink-2: #3d3d3d; --muted: #707070; --soft: #8d8d8d;
-  --night: #0b0b0b; --night-2: #1a1a1a; --on-night: #ffffff; --on-night-2: #8d8d8d;
-  --pink: #ff2dab; --pink-strong: #ff5cbf; --pink-soft: #ff9ad5; --pink-pale: #ffb8e1; --lilac: #d4ff3f; --pink-ink: #d1008a;
-  --wash-pink: #ffd3ec; --wash-lilac: #fbffe6; --wash-lavender: #efffb3;
+  --paper: #fff7e8; --band: #f7eedd; --surface: #fff7e8; --sunk: #ebe0cc; --line: #ebe0cc;
+  --ink: #000000; --plum: #000000; --ink-2: #3b332d; --muted: #6b6257; --soft: #a0968a;
+  --night: #000000; --night-2: #201b20; --on-night: #fff7e8; --on-night-2: #a0968a;
+  --pink: #fdc803; --pink-strong: #ffcf24; --pink-soft: #ffda55; --pink-pale: #ffe78f; --lilac: #f5a303; --pink-ink: #8a5a00;
+  --wash-pink: #ffe39a; --wash-lilac: #fff7e8; --wash-lavender: #ffd98a;
   --sans: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
   --mono: "Fragment Mono", ui-monospace, Menlo, monospace;
 }
@@ -36,5 +36,5 @@ body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
 .tcard__kicker b { width: 18px; height: 18px; border-radius: 50%; background: var(--lilac); }
 .tcard__title { margin: 0; font: 700 132px/0.95 var(--sans); letter-spacing: -0.045em; max-width: 1200px; }
 .tcard__title i { font-style: normal; color: var(--pink); }
-.tcard__bar { height: 8px; width: 420px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+.tcard__bar { height: 8px; width: 420px; border-radius: 4px; background: rgba(255,247,232,.12); overflow: hidden; }
 .tcard__bar span { display: block; height: 100%; width: 100%; background: var(--lilac); transform-origin: 0 50%; }

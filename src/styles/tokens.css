@@ -1,37 +1,41 @@
 /* Generated from design-system/project/tokens.json; edit the tokens there, then rerun scripts/build-tokens. */
 
+/* Palette: black canvas #000000, sunflower #fdc803 (accent), ivory #fff7e8 (text), charcoal #201b20 (cards) and
+   amber #f5a303 (light and depth); everything else here is a shade of those. Token names predate it: "pink" is the
+   sunflower family, "lilac" is amber, "wash" is amber light on black. */
 :root {
-  --paper: #ffffff;
-  --paper-soft: #fafafa;
-  --band: #f6f6f6;
-  --surface: #ffffff;
-  --surface-sunk: #ebebeb;
-  --line: #ebebeb;
-  --line-strong: #0b0b0b;
-  --ink: #0b0b0b;
-  --ink-plum: #0b0b0b;
-  --ink-2: #3d3d3d;
-  --ink-muted: #707070;
-  --ink-soft: #8d8d8d;
-  --night: #0b0b0b;
-  --night-raised: #1a1a1a;
-  --on-night: #ffffff;
-  --on-night-muted: #8d8d8d;
-  --pink: #ff2dab;
-  --pink-strong: #ff5cbf;
-  --pink-soft: #ff9ad5;
-  --pink-pale: #ffb8e1;
-  --lilac: #d4ff3f;
-  --on-pink: #0b0b0b;
-  --pink-ink: #d1008a;
-  --wash-pink: #ffd3ec;
-  --wash-lilac: #fbffe6;
-  --wash-lavender: #efffb3;
+  --paper: #000000;
+  --paper-soft: #080608;
+  --band: #110d11;
+  --surface: #201b20;
+  --surface-sunk: #2e272d;
+  --line: #332c32;
+  --line-strong: #fff7e8;
+  --ink: #fff7e8;
+  --ink-plum: #fff7e8;
+  --ink-2: #ddd4c5;
+  --ink-muted: #a99f92;
+  --ink-soft: #857c72;
+  --night: #201b20;
+  --night-raised: #2e272d;
+  --on-night: #fff7e8;
+  --on-night-muted: #a99f92;
+  --pink: #fdc803;
+  --pink-strong: #ffd53d;
+  --pink-soft: #ffda55;
+  --pink-pale: #ffe78f;
+  --lilac: #f5a303;
+  --on-pink: #000000;
+  --pink-ink: #fdc803;
+  --wash-pink: #4a3103;
+  --wash-lilac: #0d0904;
+  --wash-lavender: #2f1e02;
   --focus-ring: var(--pink-ink);
-  --danger: #b42318;
-  --success: #1f5fbf;
-  --shadow-lift: 0 32px 64px -32px rgba(13, 13, 13, 0.28);
-  --shadow-nav: 0 8px 24px -12px rgba(13, 13, 13, 0.18);
+  --danger: #ff7d5c;
+  --success: #ffda55;
+  --shadow-lift: 0 32px 64px -32px rgba(0, 0, 0, 0.8);
+  --shadow-nav: 0 8px 24px -12px rgba(0, 0, 0, 0.9);
+  color-scheme: dark;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -72,38 +76,12 @@
   --parallax-speed: 0.8;
 }
 
-/* Dark theme exists but the site is light-first: it only applies when data-theme="dark" is set. */
-[data-theme="dark"] {
-  --paper: #050505;
-  --paper-soft: #0a0a0a;
-  --band: #111111;
-  --surface: #1e1e1e;
-  --surface-sunk: #2a2a2a;
-  --line: #2a2a2a;
-  --line-strong: #ffffff;
-  --ink: #ffffff;
-  --ink-plum: #f5ecfd;
-  --ink-2: #c9c9c9;
-  --ink-muted: #8d8d8d;
-  --ink-soft: #5c5c5c;
-  --night: #000000;
-  --night-raised: #1e1e1e;
-  --on-night: #ffffff;
-  --on-night-muted: #8d8d8d;
-  --pink: #d15eff;
-  --pink-strong: #de80ff;
-  --pink-soft: #ecb8ff;
-  --pink-pale: #eeaef5;
-  --lilac: #d6c2ff;
-  --on-pink: #0d0d0d;
-  --pink-ink: #e3a3ff;
-  --wash-pink: #2a1533;
-  --wash-lilac: #1a1222;
-  --wash-lavender: #17142b;
-  --focus-ring: var(--pink-ink);
-  --danger: #ff8a7a;
-  --success: #8ab4ff;
-  --shadow-lift: 0 32px 64px -32px rgba(0, 0, 0, 0.7);
-  --shadow-nav: 0 8px 24px -12px rgba(0, 0, 0, 0.8);
-  color-scheme: dark;
-}
+/* Selected work is the site's one inverted chapter: ivory ground, black type. Its dark tiles stay charcoal. */
+#work { --night: #fff7e8; --on-night: #000000; --on-night-muted: #6b6257; --focus-ring: #000000; }
+#work .bg-night, #work .ar-card { --night: #201b20; --on-night: #fff7e8; --on-night-muted: #a99f92; --focus-ring: var(--pink-ink); }
+
+/* Every other stacked card turns sunflower with black type. */
+.ar-card--night { --night: #fdc803; --on-night: #000000; --on-night-muted: #3d3205; --pink: #000000; --focus-ring: #000000; }
+
+/* Diagram boxes carry ivory labels, so their amber is a deeper shade. */
+.ar-diagram-scroll { --lilac: #6b4503; --ink-muted: #c9bfb0; }

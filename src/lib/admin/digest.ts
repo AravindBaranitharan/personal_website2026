@@ -5,13 +5,13 @@ import { addDays, TIMEZONE } from "./time";
 import type { AdminState, Habit, Task } from "./types";
 
 const C = {
-  bg: "#0b0b0b",
-  card: "#161616",
-  line: "#262626",
-  text: "#ffffff",
-  muted: "#8d8d8d",
-  pink: "#ff2dab",
-  lime: "#d4ff3f",
+  bg: "#000000",
+  card: "#171317",
+  line: "#2e272d",
+  text: "#fff7e8",
+  muted: "#a99f92",
+  pink: "#fdc803",
+  lime: "#ffe78f",
 } as const;
 
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
@@ -170,15 +170,15 @@ export function renderDigest(state: AdminState): { subject: string; html: string
   <tr><td style="font-family:${FONT};font-size:16px;color:${C.muted};padding:0 0 28px 0;">${esc(s.dateLabel)}. Here's the day.</td></tr>
   <tr><td style="background:${C.lime};border-radius:16px;padding:22px 24px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td valign="bottom" style="font-family:${MONO};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#0b0b0b;">Yesterday<br>
+      <td valign="bottom" style="font-family:${MONO};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#000000;">Yesterday<br>
         <span style="font-family:${FONT};font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-1.5px;text-transform:none;">${s.yesterday.due ? `${s.yesterday.done}/${s.yesterday.due}` : "–"}</span></td>
-      <td valign="bottom" align="right" style="font-family:${FONT};font-size:14px;line-height:1.6;color:#0b0b0b;">
+      <td valign="bottom" align="right" style="font-family:${FONT};font-size:14px;line-height:1.6;color:#000000;">
         <strong>${esc(scoreLine)}</strong><br>${s.yesterday.tasksDone} task${s.yesterday.tasksDone === 1 ? "" : "s"} shipped<br>${s.perfectStreak > 0 ? `${s.perfectStreak}-day perfect streak` : "&nbsp;"}</td>
     </tr></table>
   </td></tr>
   ${sections.join("\n  ")}
   <tr><td align="center" style="padding:36px 0 0 0;">
-    <a href="${origin}/" style="display:inline-block;background:${C.pink};color:#0b0b0b;font-family:${FONT};font-size:15px;font-weight:700;text-decoration:none;padding:14px 28px;border-radius:999px;">Open routine →</a>
+    <a href="${origin}/" style="display:inline-block;background:${C.pink};color:#000000;font-family:${FONT};font-size:15px;font-weight:700;text-decoration:none;padding:14px 28px;border-radius:999px;">Open routine →</a>
   </td></tr>
   <tr><td align="center" style="padding:28px 0 0 0;font-family:${MONO};font-size:11px;color:${C.muted};">Your morning digest from the admin app · ${esc(state.timezone)}</td></tr>
 </table></td></tr></table></body></html>`;

@@ -12,15 +12,15 @@
 
   /* 01 Fine-tune: dataset + loss */
   .train { left: 80px; top: 130px; width: 620px; height: 690px; background: var(--night); color: var(--on-night); }
-  .train .win__bar { border-bottom: 1px solid #262626; }
+  .train .win__bar { border-bottom: 1px solid #2e272d; }
   .train .file { margin-left: 12px; font: 400 24px/1 var(--mono); color: var(--on-night-2); letter-spacing: .04em; }
   .rows { position: absolute; left: 30px; right: 30px; top: 78px; display: grid; gap: 14px; }
   .row { height: 54px; display: flex; align-items: center; gap: 14px; padding: 0 18px; border-radius: 14px; background: var(--night-2); font: 400 24px/1 var(--mono); white-space: nowrap; overflow: hidden; }
   .row .k { color: var(--lilac); } .row .v { color: var(--pink-soft); }
-  .chart { position: absolute; left: 30px; right: 30px; top: 392px; height: 230px; border-radius: 16px; background: #171717; }
+  .chart { position: absolute; left: 30px; right: 30px; top: 392px; height: 230px; border-radius: 16px; background: #1b161b; }
   .chart .lbl { position: absolute; left: 22px; top: 18px; font: 400 24px/1 var(--mono); color: var(--on-night-2); letter-spacing: .04em; }
   .chart svg { position: absolute; inset: 0; }
-  .bar { position: absolute; left: 30px; right: 30px; bottom: 30px; height: 14px; border-radius: 7px; background: #262626; overflow: hidden; }
+  .bar { position: absolute; left: 30px; right: 30px; bottom: 30px; height: 14px; border-radius: 7px; background: #2e272d; overflow: hidden; }
   .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pink); border-radius: 7px; }
 
   /* 02 RLHF: preference */
@@ -36,7 +36,7 @@
 
   /* 03 Quantize */
   .quant { left: 760px; top: 500px; width: 600px; height: 320px; background: var(--night); color: var(--on-night); }
-  .quant .win__bar { border-bottom: 1px solid #262626; }
+  .quant .win__bar { border-bottom: 1px solid #2e272d; }
   .quant .file { margin-left: 12px; font: 400 24px/1 var(--mono); color: var(--on-night-2); letter-spacing: .04em; }
   .block { position: absolute; left: 30px; top: 96px; height: 120px; border-radius: 18px; background: linear-gradient(90deg, var(--lilac), var(--pink)); display: grid; place-items: center; overflow: hidden; }
   .block span { font: 700 34px/1 var(--sans); color: var(--ink); letter-spacing: -.01em; white-space: nowrap; }
@@ -62,7 +62,7 @@
     <div class="rows" id="rows"></div>
     <div class="chart">
       <span class="lbl">LOSS</span>
-      <svg viewBox="0 0 560 230" preserveAspectRatio="none"><polyline id="loss" fill="none" stroke="#ff2dab" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" points=""/></svg>
+      <svg viewBox="0 0 560 230" preserveAspectRatio="none"><polyline id="loss" fill="none" stroke="#fdc803" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" points=""/></svg>
     </div>
     <div class="bar"><i id="prog"></i></div>
   </div>
@@ -71,7 +71,7 @@
     <div class="win__bar"><span class="win__dot"></span><span class="win__dot"></span><span class="win__dot"></span><span class="file">Which answer is better?</span></div>
     <div class="ans ans--a" id="ansA"><span class="tag">A</span><span class="txt">Refunds may apply.</span></div>
     <div class="ans ans--b" id="ansB"><span class="tag">B</span><span class="txt">Full refund within 30 days of purchase.</span><span class="pick" id="pick">✓</span></div>
-    <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M3 2l17 9-7 2-3 7z" fill="#0d0d0d" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M3 2l17 9-7 2-3 7z" fill="#000000" stroke="#fff7e8" stroke-width="1.5" stroke-linejoin="round"/></svg>
   </div>
 
   <div class="win quant" id="quant">

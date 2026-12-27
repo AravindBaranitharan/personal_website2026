@@ -35,7 +35,7 @@ export function Inline({ text }: { text: string }): ReactNode {
         <a
           key={i}
           href={link[2]}
-          className="text-ink underline decoration-pink decoration-2 underline-offset-[3px] transition-colors hover:bg-pink-pale"
+          className="text-ink underline decoration-pink decoration-2 underline-offset-[3px] transition-colors hover:bg-wash-pink"
           {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         >
           {link[1]}

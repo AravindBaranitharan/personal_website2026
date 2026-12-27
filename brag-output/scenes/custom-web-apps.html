@@ -6,27 +6,27 @@
 <link rel="stylesheet" href="common.css">
 <style>
   /* Browser window: 1240×800, page coordinates below are relative to it */
-  .browser { left: 100px; top: 50px; width: 1240px; height: 800px; background: var(--paper); color: var(--ink); box-shadow: 0 50px 100px -50px rgba(0,0,0,.35), 0 0 0 1px #e2e2e2; }
+  .browser { left: 100px; top: 50px; width: 1240px; height: 800px; background: var(--paper); color: var(--ink); box-shadow: 0 50px 100px -50px rgba(0,0,0,.35), 0 0 0 1px #e2d7c3; }
   .browser .win__bar { height: 64px; background: var(--band); color: var(--ink); border-bottom: 1px solid var(--line); }
   .browser .url { margin-left: 14px; width: 420px; height: 40px; border-radius: 20px; background: var(--paper); font: 400 26px/40px var(--mono); padding: 0 18px; color: var(--muted); }
 
   .part { position: absolute; }
   .wf { position: absolute; inset: 0; }
-  .wf i { position: absolute; display: block; border-radius: 10px; background: #e6e6e6; }
+  .wf i { position: absolute; display: block; border-radius: 10px; background: #e6dbc7; }
   .real { position: absolute; inset: 0; }
 
   /* nav */
   .nav { left: 0; right: 0; top: 64px; height: 96px; }
   .nav .real { display: flex; align-items: center; padding: 0 48px; border-bottom: 1px solid var(--line); }
   .logo { font: 700 38px/1 var(--sans); letter-spacing: -0.02em; }
-  .logo span { color: var(--pink); }
+  .logo span { color: var(--pink-ink); }
   .links { margin-left: auto; display: flex; align-items: center; gap: 40px; font: 500 26px/1 var(--sans); color: var(--ink-2); }
   .btn { height: 54px; padding: 0 28px; border-radius: 27px; background: var(--ink); color: var(--paper); display: inline-flex; align-items: center; font: 600 26px/1 var(--sans); }
 
   /* hero */
   .hero { left: 48px; top: 190px; width: 620px; height: 140px; }
   .hero .real { font: 700 62px/1.1 var(--sans); letter-spacing: -0.03em; }
-  .hero .real em { font-style: normal; color: var(--pink); }
+  .hero .real em { font-style: normal; color: var(--pink-ink); }
 
   .search { left: 48px; top: 356px; width: 600px; height: 80px; }
   .search .real { display: flex; align-items: center; gap: 18px; padding: 0 30px; border-radius: 40px; border: 2px solid var(--ink); background: var(--paper); font: 500 30px/1 var(--sans); }
@@ -34,7 +34,7 @@
   .search .ph { color: var(--soft); }
   .caret { display: inline-block; width: 3px; height: 36px; background: var(--pink); margin-left: 2px; vertical-align: middle; }
 
-  .results { position: absolute; left: 48px; top: 448px; width: 600px; padding: 8px; border-radius: 24px; background: var(--paper); border: 1px solid #e2e2e2; box-shadow: 0 30px 60px -30px rgba(0,0,0,.3); }
+  .results { position: absolute; left: 48px; top: 448px; width: 600px; padding: 8px; border-radius: 24px; background: var(--paper); border: 1px solid #e2d7c3; box-shadow: 0 30px 60px -30px rgba(0,0,0,.3); }
   .res { height: 58px; display: flex; align-items: center; gap: 16px; padding: 0 20px; border-radius: 14px; font: 500 28px/1 var(--sans); color: var(--ink); }
   .res .k { font: 400 26px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); width: 96px; }
   .res mark { background: var(--pink-soft); color: var(--ink); border-radius: 8px; padding: 2px 6px; margin-left: -2px; }
@@ -93,7 +93,7 @@
 
     <div class="perf" id="perf">
       <svg viewBox="0 0 170 170">
-        <circle cx="85" cy="85" r="70" fill="none" stroke="#f4ffcc" stroke-width="14"></circle>
+        <circle cx="85" cy="85" r="70" fill="none" stroke="#ffeebf" stroke-width="14"></circle>
         <circle id="arc" cx="85" cy="85" r="70" fill="none" stroke="var(--pink)" stroke-width="14" stroke-linecap="round" transform="rotate(-90 85 85)"></circle>
         <path id="tick" d="M56 88 L76 108 L116 66" fill="none" stroke="var(--pink-ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"></path>
       </svg>
@@ -149,8 +149,8 @@
         css(r, rise(rk, -16));
       });
       const hl = ease.out(seg(t, 3.25, 3.45));
-      css(rows[0], { background: `rgba(244,216,254,${hl})` });
-      css(rows[0].querySelector("mark"), { background: `rgba(236,184,255,${hl})` });
+      css(rows[0], { background: `rgba(255,231,143,${hl})` });
+      css(rows[0].querySelector("mark"), { background: `rgba(255,218,85,${hl})` });
 
       // 4. performance ring fills, ✓ lands
       const pIn = ease.back(seg(t, 3.3, 3.65));

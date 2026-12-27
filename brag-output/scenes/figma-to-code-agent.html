@@ -9,16 +9,16 @@
   .agents { position: absolute; left: 0; right: 0; top: 52px; display: flex; justify-content: center; align-items: center; gap: 18px; }
   .agent { background: var(--night-2); color: var(--on-night-2); }
   .agent b { width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
-  .arrow { width: 40px; height: 2px; background: #3a3a3a; }
+  .arrow { width: 40px; height: 2px; background: #443a41; }
 
   /* Figma window */
   .figma { left: 60px; top: 150px; width: 640px; height: 660px; background: var(--night-2); color: var(--on-night); }
-  .figma .win__bar { border-bottom: 1px solid #2c2c2c; }
+  .figma .win__bar { border-bottom: 1px solid #362e35; }
   .figma .file { margin-left: 12px; font: 400 22px/1 var(--mono); color: var(--on-night-2); letter-spacing: .04em; }
-  .layers { position: absolute; left: 0; top: 52px; bottom: 0; width: 220px; border-right: 1px solid #2c2c2c; padding: 18px 0; }
-  .layer { height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 22px; font: 500 24px/1 var(--sans); color: #bdbdbd; }
+  .layers { position: absolute; left: 0; top: 52px; bottom: 0; width: 220px; border-right: 1px solid #362e35; padding: 18px 0; }
+  .layer { height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 22px; font: 500 24px/1 var(--sans); color: #c4b9a7; }
   .layer i { width: 18px; height: 18px; border: 2px solid currentColor; border-radius: 4px; opacity: .6; }
-  .canvas { position: absolute; left: 220px; right: 0; top: 52px; bottom: 0; background: #151515; display: grid; place-items: center; }
+  .canvas { position: absolute; left: 220px; right: 0; top: 52px; bottom: 0; background: #191419; display: grid; place-items: center; }
   .design { position: relative; width: 300px; height: 500px; border-radius: 26px; background: var(--paper); overflow: hidden; }
   .d-nav { position: absolute; left: 0; right: 0; top: 0; height: 64px; background: var(--wash-pink); }
   .d-title1 { position: absolute; left: 26px; top: 104px; width: 220px; height: 30px; border-radius: 8px; background: var(--ink); }
@@ -31,10 +31,10 @@
   .sel i::before { left: -8px; bottom: -8px; } .sel i::after { right: -8px; bottom: -8px; }
 
   /* Code panel */
-  .code { left: 760px; top: 150px; width: 620px; height: 420px; background: #181818; color: #e6e6e6; }
-  .code .win__bar { border-bottom: 1px solid #262626; }
+  .code { left: 760px; top: 150px; width: 620px; height: 420px; background: #1c171c; color: #e6dbc7; }
+  .code .win__bar { border-bottom: 1px solid #2e272d; }
   .code pre { margin: 0; padding: 26px 30px; font: 400 26px/1.62 var(--mono); white-space: pre; }
-  .tag { color: var(--pink-soft); } .attr { color: var(--lilac); } .str { color: var(--pink); } .txt { color: #ffffff; }
+  .tag { color: var(--pink-soft); } .attr { color: var(--lilac); } .str { color: var(--pink); } .txt { color: #fff7e8; }
   .caret { display: inline-block; width: 13px; height: 30px; background: var(--pink); vertical-align: -6px; margin-left: 2px; }
 
   /* Browser preview */
@@ -103,7 +103,7 @@
     [["tag", "<Screen>"]],
     [["txt", "  "], ["tag", "<Nav />"]],
     [["txt", "  "], ["tag", "<Title>"], ["txt", "ship it."], ["tag", "</Title>"]],
-    [["txt", "  "], ["tag", "<Button "], ["attr", "tone="], ["str", "\"pink\""], ["tag", ">"]],
+    [["txt", "  "], ["tag", "<Button "], ["attr", "tone="], ["str", "\"sun\""], ["tag", ">"]],
     [["txt", "  "], ["tag", "<Card />"]],
     [["tag", "</Screen>"]],
   ];
@@ -163,8 +163,8 @@
       css("#sel", { left: box[0] + "px", top: box[1] + "px", width: box[2] + "px", height: box[3] + "px", opacity: String(selOn) });
       layers.forEach((l, i) => {
         const active = selOn > 0.2 && i === step;
-        l.style.background = active ? "rgba(255,45,171,.18)" : "transparent";
-        l.style.color = active ? "#ffffff" : "#bdbdbd";
+        l.style.background = active ? "rgba(253,200,3,.18)" : "transparent";
+        l.style.color = active ? "#fff7e8" : "#c4b9a7";
       });
 
       // particles: design → code (1.3 → 2.9)

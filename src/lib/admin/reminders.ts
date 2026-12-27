@@ -165,25 +165,25 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 function renderReminderEmail(habits: DueHabit[], tasks: DueTask[], today: string) {
   const items = [
-    ...habits.map((h) => ({ title: habitLine(h), meta: h.remindAt, accent: "#d4ff3f" })),
-    ...tasks.map((t) => ({ title: t.title, meta: t.dueOn && t.dueOn < today ? `overdue · ${t.dueOn}` : fmtTime(t.remindAt), accent: "#ff2dab" })),
+    ...habits.map((h) => ({ title: habitLine(h), meta: h.remindAt, accent: "#ffe78f" })),
+    ...tasks.map((t) => ({ title: t.title, meta: t.dueOn && t.dueOn < today ? `overdue · ${t.dueOn}` : fmtTime(t.remindAt), accent: "#fdc803" })),
   ];
   const subject = items.length === 1 ? `Reminder: ${items[0].title}` : `Reminders: ${items.length} things waiting`;
   const font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
   const rows = items
     .map(
-      (it, i) => `<tr><td style="padding:14px 0;${i < items.length - 1 ? "border-bottom:1px solid #262626;" : ""}font-family:${font};font-size:15px;color:#fff;">
+      (it, i) => `<tr><td style="padding:14px 0;${i < items.length - 1 ? "border-bottom:1px solid #2e272d;" : ""}font-family:${font};font-size:15px;color:#fff7e8;">
         <span style="display:inline-block;width:8px;height:8px;border-radius:8px;background:${it.accent};margin-right:10px;"></span>${esc(it.title)}</td>
-        <td align="right" style="padding:14px 0;${i < items.length - 1 ? "border-bottom:1px solid #262626;" : ""}font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#8d8d8d;">${esc(it.meta)}</td></tr>`,
+        <td align="right" style="padding:14px 0;${i < items.length - 1 ? "border-bottom:1px solid #2e272d;" : ""}font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#a99f92;">${esc(it.meta)}</td></tr>`,
     )
     .join("");
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"></head>
-<body style="margin:0;background:#0b0b0b;" bgcolor="#0b0b0b"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0b0b0b"><tr><td align="center" style="padding:28px 16px;">
+<body style="margin:0;background:#000000;" bgcolor="#000000"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#000000"><tr><td align="center" style="padding:28px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
-<tr><td style="font-family:${font};font-size:20px;font-weight:800;color:#fff;padding:0 0 18px 0;">aravind<span style="color:#ff2dab;">.</span> <span style="font-weight:500;color:#8d8d8d;">reminder</span></td></tr>
-<tr><td style="background:#161616;border-radius:16px;padding:4px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr>
-<tr><td align="center" style="padding:24px 0 0 0;"><a href="${adminOrigin()}/" style="display:inline-block;background:#ff2dab;color:#0b0b0b;font-family:${font};font-size:14px;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:999px;">Open routine →</a></td></tr>
-<tr><td align="center" style="padding:18px 0 0 0;font-family:${font};font-size:12px;color:#8d8d8d;">Sent by email because no device has push turned on.</td></tr>
+<tr><td style="font-family:${font};font-size:20px;font-weight:800;color:#fff7e8;padding:0 0 18px 0;">aravind<span style="color:#fdc803;">.</span> <span style="font-weight:500;color:#a99f92;">reminder</span></td></tr>
+<tr><td style="background:#171317;border-radius:16px;padding:4px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr>
+<tr><td align="center" style="padding:24px 0 0 0;"><a href="${adminOrigin()}/" style="display:inline-block;background:#fdc803;color:#000000;font-family:${font};font-size:14px;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:999px;">Open routine →</a></td></tr>
+<tr><td align="center" style="padding:18px 0 0 0;font-family:${font};font-size:12px;color:#a99f92;">Sent by email because no device has push turned on.</td></tr>
 </table></td></tr></table></body></html>`;
   const text = [subject, "", ...items.map((it) => `- ${it.title} (${it.meta})`), "", `${adminOrigin()}/`].join("\n");
   return { subject, html, text };
