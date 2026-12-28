@@ -14,7 +14,7 @@ export default function LoginPage() {
         <h1 className="adm-login__title">
           Your routine, <em>kept.</em>
         </h1>
-        <p className="adm-muted">Private. One owner. Enter the password to continue.</p>
+        <p className="adm-muted">Private. One owner. Enter the PIN to continue.</p>
         <LoginForm />
       </div>
     </main>

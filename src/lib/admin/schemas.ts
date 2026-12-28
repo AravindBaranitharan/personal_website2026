@@ -43,7 +43,7 @@ export const taskInput = z.object({
 
 export const taskPatch = taskInput.partial();
 
-export const loginInput = z.object({ password: z.string().min(1).max(200) });
+export const loginInput = z.object({ pin: z.string().regex(/^\d{6}$/, "The PIN is 6 digits") });
 
 const emailAddress = z.string().trim().max(254).pipe(z.email("That email address doesn't look right"));
 const oneLine = (max: number) => z.string().trim().max(max).regex(/^[^\r\n]*$/, "Keep it on one line");
