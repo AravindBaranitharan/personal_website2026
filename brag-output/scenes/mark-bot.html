@@ -6,11 +6,11 @@
 <link rel="stylesheet" href="common.css">
 <style>
   /* Kanban board */
-  .col { position: absolute; top: 40px; width: 252px; height: 440px; border-radius: 24px; background: rgba(255,255,255,.5); border: 1.5px solid rgba(11,11,11,.07); }
+  .col { position: absolute; top: 40px; width: 252px; height: 440px; border-radius: 24px; background: rgba(255,247,232,.5); border: 1.5px solid rgba(11,11,11,.07); }
   .col__head { position: absolute; left: 22px; top: 24px; display: flex; align-items: center; gap: 12px; font-size: 26px; color: var(--plum); }
   .col__head b { width: 14px; height: 14px; border-radius: 50%; background: rgba(11,11,11,.2); }
   .slot { position: absolute; left: 16px; right: 16px; top: 80px; height: 124px; border-radius: 18px; border: 2.5px dashed rgba(11,11,11,.14); }
-  .ghost { position: absolute; left: 16px; right: 16px; height: 88px; border-radius: 18px; background: rgba(255,255,255,.75); }
+  .ghost { position: absolute; left: 16px; right: 16px; height: 88px; border-radius: 18px; background: rgba(255,247,232,.75); }
   .ghost i { position: absolute; left: 20px; height: 14px; border-radius: 7px; background: rgba(11,11,11,.12); }
   .ghost i:nth-child(1) { top: 26px; width: 140px; } .ghost i:nth-child(2) { top: 50px; width: 90px; }
 
@@ -42,10 +42,10 @@
   .inv-done b { width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--pink); display: grid; place-items: center; font-size: 20px; }
 
   /* Stat */
-  .stat { position: absolute; left: 890px; top: 694px; width: 496px; height: 156px; border-radius: 22px; background: var(--plum); color: #fff; padding: 26px 30px; box-shadow: 0 40px 80px -40px rgba(11,11,11,.6); }
+  .stat { position: absolute; left: 890px; top: 694px; width: 496px; height: 156px; border-radius: 22px; background: var(--plum); color: #fff7e8; padding: 26px 30px; box-shadow: 0 40px 80px -40px rgba(11,11,11,.6); }
   .stat .mono { font-size: 26px; color: var(--pink-soft); }
   .stat .big { position: absolute; left: 30px; bottom: 22px; display: flex; align-items: baseline; gap: 18px; font: 700 64px/1 var(--sans); letter-spacing: -0.02em; }
-  .stat .from { color: rgba(255,255,255,.5); }
+  .stat .from { color: rgba(255,247,232,.5); }
   .stat .arr { color: var(--pink-strong); }
   .stat .unit { font-size: 40px; font-weight: 600; }
 </style>
@@ -73,7 +73,7 @@
 
   <div class="reel" id="reel"><div class="mono">Reel</div><h3>Diwali drop</h3><div class="bar"><i id="prog"></i></div></div>
 
-  <svg class="cursor" id="cursor" viewBox="0 0 46 46"><path d="M6 4 L6 36 L14.5 28 L20 40 L26 37.5 L20.5 26 L32 26 Z" fill="#0b0b0b" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>
+  <svg class="cursor" id="cursor" viewBox="0 0 46 46"><path d="M6 4 L6 36 L14.5 28 L20 40 L26 37.5 L20.5 26 L32 26 Z" fill="#000000" stroke="#fff7e8" stroke-width="2.5" stroke-linejoin="round"/></svg>
 </div>
 </div>
 <script src="common.js"></script>
@@ -144,7 +144,7 @@
       cols.forEach((c, i) => {
         const on = t > 0.5 && i === active && lift < 0.5;
         dots[i].style.background = on ? "var(--pink)" : "rgba(11,11,11,.2)";
-        c.style.background = on ? "rgba(255,255,255,.82)" : "rgba(255,255,255,.5)";
+        c.style.background = on ? "rgba(255,247,232,.82)" : "rgba(255,247,232,.5)";
         slots[i].style.opacity = i === active && t > 0.5 ? "0" : "1";
       });
 

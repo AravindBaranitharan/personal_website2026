@@ -19,8 +19,8 @@ export async function GET(request: Request) {
     display: "standalone",
     display_override: ["standalone", "minimal-ui"],
     orientation: "portrait",
-    background_color: "#0b0b0b",
-    theme_color: "#0b0b0b",
+    background_color: "#000000",
+    theme_color: "#000000",
     categories: ["productivity", "lifestyle"],
     icons: [
       { src: "/api/admin/icons/192", sizes: "192x192", type: "image/png", purpose: "any" },

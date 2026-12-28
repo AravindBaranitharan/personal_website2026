@@ -18,19 +18,19 @@
   .doc h3 { position: absolute; left: 30px; top: 86px; margin: 0; font: 700 32px/1 var(--sans); letter-spacing: -.01em; }
   .para { position: absolute; left: 30px; width: 320px; height: 58px; }
   .para .hl { position: absolute; left: -12px; top: -11px; width: 344px; height: 66px; border-radius: 12px; background: var(--pink-soft); transform-origin: 0 50%; }
-  .para i { position: absolute; left: 0; height: 14px; border-radius: 7px; background: #d9d9d9; }
+  .para i { position: absolute; left: 0; height: 14px; border-radius: 7px; background: #d9cdb8; }
 
   /* Night windows: index + re-rank */
   .night { background: var(--night-2); color: var(--on-night); }
-  .night .win__bar { border-bottom: 1px solid #2c2c2c; }
+  .night .win__bar { border-bottom: 1px solid #362e35; }
   .night .label { color: var(--on-night-2); }
   .index { left: 480px; top: 150px; width: 400px; height: 340px; }
   .vdot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; }
   .ring { position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; border: 3px solid var(--pink-strong); }
   .rerank { left: 480px; top: 520px; width: 400px; height: 290px; }
   .row { position: absolute; left: 28px; right: 28px; height: 44px; background: var(--night-2); display: flex; align-items: center; gap: 18px; }
-  .row span { width: 82px; font: 400 26px/1 var(--mono); color: #d0d0d0; }
-  .row .track { flex: 1; height: 20px; border-radius: 10px; background: #2c2c2c; overflow: hidden; }
+  .row span { width: 82px; font: 400 26px/1 var(--mono); color: #d3c8b4; }
+  .row .track { flex: 1; height: 20px; border-radius: 10px; background: #362e35; overflow: hidden; }
   .row .fill { height: 100%; border-radius: 10px; transform-origin: 0 50%; }
 
   /* Model chip */
@@ -181,7 +181,7 @@
       const dIn = ease.out(seg(t, 0, 0.55));
       css("#doc", { opacity: String(dIn), transform: `translate3d(${(1 - dIn) * -60}px, 0, 0)` });
       hls.forEach((h, i) => { const k = ease.inOut(seg(t, 0.5 + i * 0.18, 0.85 + i * 0.18)); h.style.transform = `scaleX(${k})`; h.style.opacity = k > 0 ? "1" : "0"; });
-      hlBars.forEach((b, j) => { const k = seg(t, 0.5 + Math.floor(j / 2) * 0.18, 0.85 + Math.floor(j / 2) * 0.18); b.style.background = k > 0.5 ? "var(--ink)" : "#d9d9d9"; });
+      hlBars.forEach((b, j) => { const k = seg(t, 0.5 + Math.floor(j / 2) * 0.18, 0.85 + Math.floor(j / 2) * 0.18); b.style.background = k > 0.5 ? "var(--ink)" : "#d9cdb8"; });
 
       // 2. index window, chunks fly in, dots cluster
       const iIn = ease.out(seg(t, 0.8, 1.15));
@@ -219,8 +219,8 @@
         const down = slot > i, mid = Math.sin(Math.PI * ro);
         css(r.r, { top: lerp(ROW_Y(i), ROW_Y(slot), ro) + "px", zIndex: down ? "1" : "2", opacity: String(down ? 1 - 0.7 * mid : 1), transform: `translate3d(${down ? 26 * mid : 0}px, 0, 0)` });
         const top = slot === 0 && t > 2.7;
-        css(r.fill, { width: score * 100 + "%", transform: `scaleX(${grow})`, background: top ? "var(--pink-strong)" : "#6b6b6b" });
-        r.lab.style.color = top ? "#ffffff" : "#bdbdbd";
+        css(r.fill, { width: score * 100 + "%", transform: `scaleX(${grow})`, background: top ? "var(--pink-strong)" : "#6b6257" });
+        r.lab.style.color = top ? "#fff7e8" : "#c4b9a7";
       });
 
       // 4. model chip pulses

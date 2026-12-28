@@ -1,4 +1,4 @@
-/* Hero: giant word behind a cut-out B&W portrait on a pink glow (after the reference shot, recoloured to plainthing's pinks). */
+/* Hero: giant word behind a cut-out B&W portrait on an amber glow. */
 
 .ar-hero {
   position: relative;
@@ -10,13 +10,13 @@
   color: var(--ink-plum);
 }
 
-/* Pink glow strongest at the top centre, fading to white at the edges and bottom. */
+/* Amber glow strongest at the top centre, fading to black at the edges and bottom. */
 .ar-hero__glow {
   position: absolute;
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(58% 62% at 50% -6%, var(--pink) 0%, var(--pink-soft) 28%, var(--wash-pink) 52%, transparent 78%),
+    radial-gradient(58% 62% at 50% -6%, var(--lilac) 0%, #b87802 24%, var(--wash-pink) 52%, transparent 78%),
     radial-gradient(38% 46% at 10% 22%, var(--wash-lavender), transparent 72%),
     radial-gradient(34% 44% at 92% 30%, var(--wash-pink), transparent 72%),
     linear-gradient(180deg, transparent 55%, var(--paper) 96%),
@@ -157,7 +157,7 @@
   background: var(--band);
   transition: background-color 0.3s var(--ease-ui), transform 0.3s var(--ease-ui);
 }
-.ar-proof:hover { background: var(--wash-lilac); transform: translateY(-3px); }
+.ar-proof:hover { background: var(--wash-lavender); transform: translateY(-3px); }
 .ar-proof__badge {
   display: grid;
   place-items: center;

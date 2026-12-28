@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-// PNG icons for the admin PWA: "ai." in hot pink on jet black. Prerendered at build via generateStaticParams.
+// PNG icons for the admin PWA: "ai." in sunflower on black. Prerendered at build via generateStaticParams.
 //   /api/admin/icons/192, /512        manifest icons ("any")
 //   /api/admin/icons/maskable-512     manifest icon with safe-zone padding ("maskable")
 //   /api/admin/icons/180              apple-touch-icon
@@ -36,8 +36,8 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/admin/icons
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: badge ? "transparent" : "#0b0b0b",
-          color: badge ? "#ffffff" : "#ff2dab",
+          background: badge ? "transparent" : "#000000",
+          color: badge ? "#fff7e8" : "#fdc803",
           fontSize,
           fontWeight: 700,
           letterSpacing: -fontSize * 0.06,

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { hero, marquee, profile } from "@/content/site";
 import { HeroStage } from "./HeroStage";
 
-/** Small pink badge: arrow down for "less", up for "faster", plus for counts. */
+/** Small sunflower badge: arrow down for "less", up for "faster", plus for counts. */
 function TrendBadge({ trend }: { trend: "up" | "down" | "plus" }) {
   const path = trend === "plus" ? "M8 3.5v9M3.5 8h9" : trend === "up" ? "M8 12.5V3.5M4 7.5l4-4 4 4" : "M8 3.5v9M4 8.5l4 4 4-4";
   return (
@@ -23,7 +23,7 @@ function ArrowIcon() {
 }
 
 /**
- * Chapter 1. Full-screen hero after the reference: the name set huge behind a cut-out B&W portrait on a pink glow,
+ * Chapter 1. Full-screen hero after the reference: the name set huge behind a cut-out B&W portrait on an amber glow,
  * intro copy left, tagline right, © and scroll cue in the corners. Below it, on paper: the cycling line, CTAs,
  * stats and the stack ticker.
  */

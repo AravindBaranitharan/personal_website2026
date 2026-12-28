@@ -28,17 +28,17 @@
 
   /* Retrieval window */
   .ret { left: 880px; top: 100px; width: 500px; height: 700px; background: var(--night-2); color: var(--on-night); }
-  .ret .win__bar { border-bottom: 1px solid #2c2c2c; }
+  .ret .win__bar { border-bottom: 1px solid #362e35; }
   .ret .label { color: var(--on-night-2); }
   .card { position: absolute; left: 190px; top: 128px; width: 120px; height: 156px; border-radius: 14px; background: var(--paper); transform-origin: 50% 100%; padding: 16px 14px; box-shadow: 0 20px 30px -18px rgba(0,0,0,.7); }
   .card b { display: block; height: 22px; width: 52px; border-radius: 6px; background: var(--lilac); margin-bottom: 16px; }
-  .card i { display: block; height: 9px; border-radius: 5px; background: #d9d9d9; margin-bottom: 11px; }
+  .card i { display: block; height: 9px; border-radius: 5px; background: #d9cdb8; margin-bottom: 11px; }
   .card .edge { position: absolute; inset: -5px; border-radius: 20px; border: 5px solid var(--pink-strong); }
   .sub { position: absolute; left: 28px; top: 380px; font: 400 26px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--on-night-2); }
-  .rank { position: absolute; left: 28px; width: 50px; height: 50px; border-radius: 50%; background: #2c2c2c; color: #ffffff; display: grid; place-items: center; font: 400 26px/1 var(--mono); }
+  .rank { position: absolute; left: 28px; width: 50px; height: 50px; border-radius: 50%; background: #362e35; color: #fff7e8; display: grid; place-items: center; font: 400 26px/1 var(--mono); }
   .prow { position: absolute; left: 98px; right: 28px; height: 60px; background: var(--night-2); }
-  .prow span { display: block; font: 500 28px/1 var(--sans); color: #ffffff; margin-bottom: 12px; }
-  .prow .track { height: 14px; border-radius: 7px; background: #2c2c2c; overflow: hidden; }
+  .prow span { display: block; font: 500 28px/1 var(--sans); color: #fff7e8; margin-bottom: 12px; }
+  .prow .track { height: 14px; border-radius: 7px; background: #362e35; overflow: hidden; }
   .prow .fill { height: 100%; border-radius: 7px; transform-origin: 0 50%; }
 </style>
 </head>
@@ -138,7 +138,7 @@
       ranks.forEach((r, s) => {
         r.style.opacity = String(ease.out(seg(t, 2.0 + s * 0.06, 2.3 + s * 0.06)));
         const pinkR = s === 0 && topOn;
-        css(r, { background: pinkR ? "var(--pink-strong)" : "#2c2c2c", color: pinkR ? "var(--ink)" : "#ffffff" });
+        css(r, { background: pinkR ? "var(--pink-strong)" : "#362e35", color: pinkR ? "var(--ink)" : "#fff7e8" });
       });
       prows.forEach((p, i) => {
         const [, score, slot] = ROWS[i];
@@ -146,7 +146,7 @@
         const down = slot > i, mid = Math.sin(Math.PI * ro);
         css(p.r, { top: lerp(SLOT_Y(i), SLOT_Y(slot), ro) + "px", zIndex: down ? "1" : "2", opacity: String(k * (down ? 1 - 0.7 * mid : 1)), transform: `translate3d(${down ? 26 * mid : 0}px, 0, 0)` });
         const grow = ease.out(seg(t, 2.05 + i * 0.06, 2.4 + i * 0.06));
-        css(p.fill, { width: score * 100 + "%", transform: `scaleX(${grow})`, background: slot === 0 && topOn ? "var(--pink-strong)" : "#6b6b6b" });
+        css(p.fill, { width: score * 100 + "%", transform: `scaleX(${grow})`, background: slot === 0 && topOn ? "var(--pink-strong)" : "#6b6257" });
       });
 
       // 4. grounded answer types, then citation chips pop

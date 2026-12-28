@@ -38,7 +38,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  themeColor: "#000000",
 };
 
 // Shared by the public site and the admin app (src/app/admin). Site chrome lives in (site)/layout.tsx.

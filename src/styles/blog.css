@@ -1,6 +1,6 @@
 /* Blog reading aids: progress bar, contents (sticky and collapsible), onward cards and the diagram scroll hint. */
 
-/* Reading progress: a 3px pink line on the top edge, drawn with scaleX so it never triggers layout. */
+/* Reading progress: a 3px sunflower line on the top edge, drawn with scaleX so it never triggers layout. */
 .ar-progress {
   position: fixed;
   inset: 0 0 auto;
@@ -17,7 +17,7 @@
   transition: opacity 300ms var(--ease-ui);
 }
 .ar-progress__bar[data-visible="true"] { opacity: 1; }
-/* Finished: hold the full line for a beat in chartreuse, then let it go. */
+/* Finished: hold the full line for a beat in amber, then let it go. */
 .ar-progress__bar[data-visible="done"] { opacity: 0; background: var(--lilac); transition: opacity 900ms var(--ease-ui) 600ms; }
 
 /* Contents links, shared by the sticky column and the collapsible version. */
@@ -37,7 +37,7 @@
 .ar-toc__link:hover { color: var(--ink); }
 .ar-toc__link:hover .ar-toc__num { color: var(--pink-ink); }
 .ar-toc__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-/* The section being read: ink text, pink number, and a short pink tick in the gutter. */
+/* The section being read: ink text, sunflower number, and a short sunflower tick in the gutter. */
 .ar-toc__link[aria-current] { color: var(--ink); font-weight: 600; }
 .ar-toc__link[aria-current] .ar-toc__num { color: var(--pink-ink); }
 .ar-toc__link::before {

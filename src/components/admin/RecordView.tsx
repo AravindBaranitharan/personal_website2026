@@ -88,7 +88,7 @@ export function RecordView({ state }: { state: AdminState }) {
           <p className="adm-muted adm-small" aria-live="polite">
             {hover
               ? `${new Date(`${hover.day}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })} · ${hover.habitsDone}/${hover.habitsDue} habits · ${hover.tasksDone} tasks`
-              : "Hover a day for details. Lime = perfect day."}
+              : "Hover a day for details. Pale yellow = perfect day."}
           </p>
         </header>
         <div className="adm-heat-scroll">
