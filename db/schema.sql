@@ -75,7 +75,7 @@ create table if not exists admin_tasks (
 create index if not exists admin_tasks_stage_idx on admin_tasks (stage, due_on);
 create index if not exists admin_tasks_done_idx on admin_tasks (completed_at) where stage = 'done';
 
--- Login attempts, for rate limiting the admin password form.
+-- Login attempts, for rate limiting the admin PIN.
 create table if not exists admin_login_attempts (
   ip_hash    text        not null,
   ok         boolean     not null,
